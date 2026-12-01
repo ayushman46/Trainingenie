@@ -39,7 +39,7 @@ export const ARTICLES: Article[] = [
     published: "2026-11-23",
     updated: "2026-11-23",
     checked: "23 November 2026",
-    courses: ["itil-4-foundation-training", "prince2-training"],
+    courses: ["itil-4-foundation-training", "prince2-training", "scrum-agile-training"],
     sections: [
       {
         id: "side-by-side",

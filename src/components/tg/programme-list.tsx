@@ -23,7 +23,7 @@ export function RowLink({ href, title, meta, aside, external = false, className 
   const content = <>
     <span className="min-w-0">
       <span className="block text-[1rem] leading-[1.45] text-foreground decoration-1 underline-offset-4 group-hover/row:underline group-focus-visible/row:underline">{title}</span>
-      {meta && <span className="mt-0.5 block type-caption text-muted-foreground">{meta}</span>}
+      {meta && <span className="mt-0.5 block type-caption text-copy">{meta}</span>}
     </span>
     <span className="flex shrink-0 items-center gap-3">
       {aside && <span className="text-[0.875rem] text-muted-foreground">{aside}</span>}

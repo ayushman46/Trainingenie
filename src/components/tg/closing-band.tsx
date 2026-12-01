@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BULB_DARK, ParticleBulb } from "@/components/brand/particle-bulb";
 import { CONTACT_INFO } from "@/data";
 import { CLOSING, PRIMARY_CTA, UI_LABELS } from "@/data/site-copy";
 import { ButtonLink } from "./button";
@@ -8,7 +9,7 @@ import { Section } from "./section";
 const tel = (phone: string) => `tel:${phone.replace(/\s+/g, "")}`;
 // Underlined, so the email and phones read as links on a phone, where nothing hovers.
 // Below lg each is a 44px outline pill (as at the top of /contact-us), in white on the band's grey edge.
-const contactLink = "inline-flex min-h-11 items-center underline decoration-night-muted/60 decoration-1 underline-offset-4 transition-colors duration-200 hover:text-night-foreground hover:decoration-night-foreground max-lg:justify-center max-lg:rounded-full max-lg:border max-lg:border-night-muted/60 max-lg:px-5 max-lg:text-night-foreground max-lg:no-underline";
+const contactLink = "inline-flex min-h-11 items-center underline decoration-night-muted/60 decoration-1 underline-offset-4 transition-colors duration-200 hover:text-night-foreground hover:decoration-night-foreground max-lg:justify-center max-lg:rounded-none max-lg:border max-lg:border-night-muted/60 max-lg:px-5 max-lg:text-night-foreground max-lg:no-underline";
 
 /**
  * The page's one dark band, before the footer: black (#111) with white text. The grey label, a
@@ -20,10 +21,11 @@ const contactLink = "inline-flex min-h-11 items-center underline decoration-nigh
  *
  * Every band has one structure, so the pill never moves between pages: the copy, then the pill with
  * "Email us" and the phones in a row under it (one wrapping line from lg), all in the first eight
- * columns. A `visual` (the landing passes its small dark-palette bulb; the band itself never loads
- * the bulb's code, and the caller sets its width and hides it below lg) sits alone and centred in the
- * last four columns from lg, centred on the copy and actions as in the hero; without one those
- * columns stay empty. Below lg everything stacks: the copy, the pill and the contacts. The heading
+ * columns. The `visual` sits alone and centred in the last four columns from lg, centred on the copy
+ * and actions as in the hero, so the band's right side is never empty: by default the small
+ * dark-palette bulb, drawn whole (no assembly), 280px wide and hidden below lg, on every page alike.
+ * A caller passing its own sets its width and hides it below lg; `visual={null}` leaves those
+ * columns empty. Below lg everything stacks: the copy, the pill and the contacts. The heading
  * is capped at 28ch, so the default title sets in two even lines from 1024 to 1920px.
  *
  * The block holding the pill, email and phones is a `data-cta-zone`: the phone action bar steps aside
@@ -33,7 +35,7 @@ const contactLink = "inline-flex min-h-11 items-center underline decoration-nigh
  * The email shows as "Email us" (the /contact-us button's words), so the address is not repeated
  * just above the footer, which shows it in full; the phones show in full.
  */
-export function ClosingBand({ id, label = CLOSING.label, title = CLOSING.title, body, points = CLOSING.points, visual, href = PRIMARY_CTA.href, emailSubject = "Training enquiry" }: { id?: string; label?: ReactNode; title?: ReactNode; body?: ReactNode; points?: string[] | null; visual?: ReactNode; href?: string; emailSubject?: string }) {
+export function ClosingBand({ id, label = CLOSING.label, title = CLOSING.title, body, points = CLOSING.points, visual = <div className="hidden w-[280px] lg:block"><ParticleBulb palette={BULB_DARK} intro={false} /></div>, href = PRIMARY_CTA.href, emailSubject = "Training enquiry" }: { id?: string; label?: ReactNode; title?: ReactNode; body?: ReactNode; points?: string[] | null; visual?: ReactNode; href?: string; emailSubject?: string }) {
   const copy = <>
     <Label tone="night">{label}</Label>
     <h2 id="closing-heading" className="mt-5 max-w-[28ch] type-closing text-night-foreground">{title}</h2>

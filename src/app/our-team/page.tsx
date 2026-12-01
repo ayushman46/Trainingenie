@@ -4,7 +4,7 @@ import { CompanyLinks } from "@/components/company/company-links";
 import { ClosingBand } from "@/components/tg/closing-band";
 import { FactList } from "@/components/tg/fact-list";
 import { PageHero } from "@/components/tg/page-hero";
-import { Point } from "@/components/tg/point";
+import { Label } from "@/components/tg/label";
 import { Section } from "@/components/tg/section";
 import { HEAD, SectionHead } from "@/components/tg/section-head";
 import { TextLink } from "@/components/tg/text-link";
@@ -41,32 +41,32 @@ export default function Page() {
       <div className="mt-6"><TextLink href={CONTACT_INFO.directorLinkedIn} external>Founder on LinkedIn</TextLink></div>
     </PageHero>
 
-    {/* Profile: the split head (her focus, in the intro's own words), then the biography from column 4, under the heading */}
-    <Section id="profile" divider labelledBy="founder-profile">
-      <SectionHead id="founder-profile" label="Profile" title="Practical capability building." />
-      <div className={`${HEAD.body} grid lg:grid-cols-12 lg:gap-x-10`}>
-        <div className="lg:col-span-9 lg:col-start-4">
-          <p className="max-w-measure type-lead text-foreground">Mousumi brings experience across multiple businesses and industries, with a focus on people, process, products, and technology. Her work is grounded in understanding the requirement, building practical solutions, and helping teams apply learning in the workplace.</p>
-          <p className="mt-6 max-w-measure type-body text-copy">She has worked with teams establishing and executing mid-to-large delivery units focused on end-customer delight. As Founder Director, she leads TraininGenie, whose ambition is to become a learning provider of choice for participants and corporates.</p>
-          <p className="mt-5 max-w-measure type-body text-copy">Mousumi is based in Bengaluru. She studied at the Birla Institute of Liberal Arts and Management Sciences and works in English, Hindi, Bengali, and Odia.</p>
-        </div>
+    {/* Profile, in the page's dark statement band: her focus (the intro's own words) as the statement,
+        then the biography in ruled cells. Text only: no portrait. */}
+    <Section id="profile" tone="night" labelledBy="founder-profile" className="!py-16 lg:!py-24">
+      <div data-reveal className="flex flex-col items-center text-center">
+        <Label boxed>Profile</Label>
+        <h2 id="founder-profile" className="mt-8 max-w-[22ch] type-statement text-night-foreground">Practical <span className="text-night-muted">capability building.</span></h2>
+      </div>
+      <div data-reveal className="mt-12 grid gap-px border border-night-border bg-night-border lg:mt-16 lg:grid-cols-3">
+        <p className="bg-night p-6 type-body text-night-foreground lg:p-8">Mousumi brings experience across multiple businesses and industries, with a focus on people, process, products, and technology. Her work is grounded in understanding the requirement, building practical solutions, and helping teams apply learning in the workplace.</p>
+        <p className="bg-night p-6 type-body text-night-muted lg:p-8">She has worked with teams establishing and executing mid-to-large delivery units focused on end-customer delight. As Founder Director, she leads TraininGenie, whose ambition is to become a learning provider of choice for participants and corporates.</p>
+        <p className="bg-night p-6 type-body text-night-muted lg:p-8">Mousumi is based in Bengaluru. She studied at the Birla Institute of Liberal Arts and Management Sciences and works in English, Hindi, Bengali, and Odia.</p>
       </div>
     </Section>
 
-    {/* The three working principles, each pointing to the page that shows it in practice. The page's one grey band. */}
+    {/* The three working principles as ruled paper cells, each pointing to the page that shows it in
+        practice. Each cell is a column, so the three links share one line. */}
     <Section id="principles" tone="tint" labelledBy="working-principles">
       <SectionHead id="working-principles" label="Working principles" title="Perspective, practice and values." />
-      <div className="mt-12 grid lg:mt-16 lg:grid-cols-12 lg:gap-x-10">
-        <ul className="grid gap-12 md:grid-cols-3 md:gap-x-10 lg:col-span-9 lg:col-start-4">
-          {/* Each item is a column: the Point, then its link pinned to the bottom (at least 24px under the
-              text, as Point's own action spacing), so the three links share one line. The link sits
-              outside the Point so the layout relies only on Point's public props. */}
-          {principles.map((item) => <li key={item.title} className="flex flex-col">
-            <Point label={item.label} title={item.title}>{item.text}</Point>
-            <div className="mt-auto pt-6"><TextLink href={item.href}>{item.link}</TextLink></div>
-          </li>)}
-        </ul>
-      </div>
+      <ul data-reveal className={`${HEAD.body} grid border-l border-t border-border md:grid-cols-3`}>
+        {principles.map((item, index) => <li key={item.title} className="flex flex-col border-b border-r border-border bg-surface p-5 md:p-7">
+          <p className="flex items-baseline justify-between gap-4 type-mono text-muted-foreground"><span>{item.label}</span><span aria-hidden="true" className="tabular-nums text-accent">0{index + 1}</span></p>
+          <h3 className="mt-6 type-h3 text-foreground md:mt-10">{item.title}</h3>
+          <p className="mt-2.5 max-w-measure type-small text-copy">{item.text}</p>
+          <div className="mt-auto pt-6"><TextLink href={item.href} arrow="right">{item.link}</TextLink></div>
+        </li>)}
+      </ul>
     </Section>
 
     <CompanyLinks current="/our-team" divider={false} />

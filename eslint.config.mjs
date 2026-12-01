@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "src/components/ui/**",
+    // Supply UI is vendored source ("do not edit"); it is checked upstream, not here.
+    "src/components/sui/**",
   ]),
 ]);
 

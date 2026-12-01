@@ -113,7 +113,7 @@ export function SiteFooter() {
         </nav>
       </div>
 
-      <div className="mt-8 space-y-1.5 type-fine text-muted-foreground sm:mt-16 sm:border-t sm:border-border sm:pt-8">
+      <div className="mt-8 space-y-1.5 type-fine text-copy sm:mt-16 sm:border-t sm:border-border sm:pt-8">
         <p>© {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.</p>
         {/* Two lines on wide screens, the entity with its CIN, then the office with the date; the legal
             name, the CIN and the date are kept whole, so none splits across lines. */}

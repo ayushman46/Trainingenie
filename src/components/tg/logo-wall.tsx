@@ -40,11 +40,11 @@ const LOGO_SIZES = "(min-width: 640px) 160px, 120px";
  */
 function Logo({ client, scale, inline = false, sizes = LOGO_SIZES, loading }: { client: ClientReference; scale: number; inline?: boolean; sizes?: string; loading?: "eager" | "lazy" }) {
   // NTT DATA, the one text tile: never under 14px and in solid foreground, so it reads as clearly as the marks.
-  if (!client.logo) return <span className={`font-semibold tracking-[-0.01em] text-foreground transition-colors duration-300 [@media(hover:hover)]:group-hover/logo:text-[#174a8b] ${scale > 1 ? "text-[15px] sm:text-[19px]" : scale < 1 ? "text-[14px]" : "text-[14px] sm:text-[16px]"}`}>{client.name}</span>;
+  if (!client.logo) return <span className={`whitespace-nowrap font-semibold tracking-[-0.01em] text-foreground transition-colors duration-300 [@media(hover:hover)]:group-hover/logo:text-[#174a8b] ${scale > 1 ? "text-[15px] sm:text-[19px]" : scale < 1 ? "text-[13px]" : "text-[14px] sm:text-[16px]"}`}>{client.name}</span>;
   const logo = LOGOS[client.logo] ?? DEFAULT_LOGO;
   const optical = (inline ? logo.inline : undefined) ?? logo.scale ?? 1;
   const style = { "--logo-h": `${Math.round(logo.strip * scale * optical)}px`, "--logo-o": logo.opacity, "--logo-filter": "filter" in logo && logo.filter ? logo.filter : "grayscale(1) contrast(1.05)" } as CSSProperties;
-  return <Image src={client.logo} alt={client.name} width={logo.width} height={logo.height} sizes={sizes} loading={loading} style={style} className={`${inline ? "h-[var(--logo-h)]" : "h-[calc(var(--logo-h)*0.9)] sm:h-[var(--logo-h)]"} w-auto max-w-full object-contain opacity-[var(--logo-o)] mix-blend-multiply transition-[opacity,filter] duration-300 [filter:var(--logo-filter)] [@media(hover:hover)]:group-hover/logo:opacity-100 [@media(hover:hover)]:group-hover/logo:[filter:none] contrast-more:opacity-100 forced-colors:bg-white forced-colors:opacity-100 forced-colors:mix-blend-normal forced-colors:[filter:none] forced-colors:[forced-color-adjust:none]`} />;
+  return <Image src={client.logo} alt={client.name} width={logo.width} height={logo.height} sizes={sizes} loading={loading} style={style} className={`${inline ? "h-[var(--logo-h)] !opacity-100 ![filter:none]" : "h-[calc(var(--logo-h)*0.9)] sm:h-[var(--logo-h)]"} w-auto max-w-full object-contain opacity-[var(--logo-o)] mix-blend-multiply transition-[opacity,filter] duration-300 [filter:var(--logo-filter)] [@media(hover:hover)]:group-hover/logo:opacity-100 [@media(hover:hover)]:group-hover/logo:[filter:none] contrast-more:opacity-100 forced-colors:bg-white forced-colors:opacity-100 forced-colors:mix-blend-normal forced-colors:[filter:none] forced-colors:[forced-color-adjust:none]`} />;
 }
 
 /**
@@ -62,8 +62,9 @@ export function LogoWall({ variant, clients = CLIENT_REFERENCES, label, classNam
       <p aria-hidden="true" className={`type-caption text-muted-foreground ${client.logo ? "" : "invisible"}`}>{client.name}</p>
     </li>)}
   </ul>;
-  if (variant === "inline") return <ul aria-label={label} className={`flex flex-wrap items-center gap-x-3.5 gap-y-3 min-[375px]:gap-x-5 sm:gap-x-6 ${className}`}>
-    {clients.map((client) => <li key={client.name} className="group/logo flex h-11 items-center"><Logo client={client} scale={0.8} inline loading="eager" sizes="80px" /></li>)}
+  if (variant === "inline") return <ul aria-label={label} className={`flex flex-wrap items-center gap-1.5 ${className}`}>
+    {/* Each mark in its own white tile of one size, so logos of different shapes (and NTT DATA, which is text) sit as an even set. */}
+    {clients.map((client) => <li key={client.name} className="group/logo flex h-14 min-w-[5.5rem] flex-1 basis-[5.5rem] items-center justify-center border border-border bg-white px-2.5 sm:max-w-[7.5rem]"><Logo client={client} scale={0.8} inline loading="eager" sizes="110px" /></li>)}
   </ul>;
   return <ul aria-label={label} className={`grid grid-cols-3 items-center gap-x-4 gap-y-6 sm:grid-cols-4 sm:gap-x-8 sm:gap-y-10 lg:grid-cols-6 lg:gap-x-14 lg:gap-y-12 ${className}`}>
     {clients.map((client) => <li key={client.name} className="group/logo flex h-12 items-center justify-center sm:h-14"><Logo client={client} scale={1} loading="eager" /></li>)}

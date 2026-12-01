@@ -12,8 +12,8 @@ const lgColumns = { 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4
 // full-width row under the tiles. In rows, `extra` is one more row: the list's bottom rule separates
 // it from the last tile and its own bottom rule closes the list, so there is one hairline between rows.
 const phoneLists = {
-  grid2: { wrapper: "grid grid-cols-2 gap-x-1 gap-y-8 md:gap-y-10", list: "contents", item: "min-w-0", extra: "max-md:col-span-2 max-md:mt-2" },
-  rows: { wrapper: "md:grid md:gap-x-1 md:gap-y-10", list: "grid grid-cols-1 divide-y divide-border border-y border-border md:contents md:divide-y-0", item: "min-w-0 py-5 md:py-0", extra: "border-b border-border py-5 md:border-0 md:py-0" },
+  grid2: { wrapper: "grid grid-cols-2 gap-x-3 gap-y-3 md:gap-x-5 md:gap-y-5", list: "contents", item: "min-w-0", extra: "max-md:col-span-2 max-md:mt-2" },
+  rows: { wrapper: "md:grid md:gap-x-5 md:gap-y-5", list: "grid grid-cols-1 divide-y divide-border border-y border-border md:contents md:divide-y-0", item: "min-w-0 py-5 md:py-0", extra: "border-b border-border py-5 md:border-0 md:py-0" },
 } as const;
 
 /**
@@ -47,12 +47,13 @@ export function CustomizedTile() {
 }
 
 /**
- * An area's focused programmes as a row of Nike media tiles (for areas with more than one programme),
+ * An area's focused programmes as a row of media tiles (for areas with more than one programme),
  * across the full width like the other rows of tiles: each programme's dot-matrix emblem on a square
- * grey panel, its title under the panel, the description as the tile's grey third line, and the key
+ * maroon halftone panel, its title under the panel, the description as the tile's grey third line, and the key
  * topics (and who the programme is for, unless the page lists the audiences elsewhere) as its last
- * line. Each tile is one link to the programme page. The text under a tile keeps a right gutter, so
- * the lines of neighbouring tiles never read across as one.
+ * line. Each tile is one link to the programme page. The text under a tile runs the card's full
+ * measure, as the customized tile's does: the cards' own frames keep neighbouring lines apart, and a
+ * further right gutter made a long-worded description (ITIL 4 Foundation) wrap visibly narrower.
  *
  * `extra` (the customized tile) is the row's last cell: two programmes and the tile make a row of
  * three (from `md`), three programmes and the tile a row of four from `lg` and two by two on tablets.
@@ -64,11 +65,11 @@ export function ProgrammeRows({ items, showAudience = true, extra, className = "
   const lg = cells >= 4 ? 4 : cells === 3 ? 3 : 2;
   return <TileCells label="Focused programmes" md={cells % 3 === 0 ? 3 : 2} lg={lg} phone="rows" extra={extra} className={className}>
     {items.map((programme) => <MediaTile key={programme.slug} aspect="square" href={`/${programme.slug}`} emblem={EMBLEM_BY_PATH[`/${programme.slug}`]} layout="row"
-      title={<span className="block md:pr-4">{programme.title}</span>}
-      meta={<span className="block md:pr-5">{programme.description}</span>}
+      title={programme.title}
+      meta={programme.description}
       note={<>
-        <span className="block md:pr-5"><span className="font-medium text-foreground">Key topics </span>{capitalise(programme.topics.join(", "))}</span>
-        {showAudience && <span className="mt-1 block md:pr-5"><span className="font-medium text-foreground">For </span>{lowerFirst(programme.audience)}</span>}
+        <span className="mt-2 block border-t border-border pt-3"><span className="mb-1 block type-mono text-muted-foreground">Key topics</span>{capitalise(programme.topics.join(", "))}</span>
+        {showAudience && <span className="mt-3 block"><span className="mb-1 block type-mono text-muted-foreground">For</span>{capitalise(lowerFirst(programme.audience))}</span>}
       </>} />)}
   </TileCells>;
 }

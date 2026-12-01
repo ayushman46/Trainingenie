@@ -7,8 +7,8 @@ import { usePathname } from "next/navigation";
 /**
  * The bulb icon and the "TraininGenie" wordmark (Geist 600, lightly tracked), linking home. The
  * header and footer sizes match: a 28px icon and 19.2px text on phones, 30px and 20px from `lg`.
- * Away from the landing the link is not prefetched: the landing's route would bring its slogan font
- * (Archivo, used nowhere else) onto every inner page.
+ * Away from the landing the link is not prefetched: the landing is the heaviest route (the animated
+ * bulb and the tabbed areas), and most inner-page visitors never go back to it.
  */
 export function Wordmark({ size = "header", className = "", onClick }: { size?: "header" | "footer"; className?: string; onClick?: () => void }) {
   const pathname = usePathname();

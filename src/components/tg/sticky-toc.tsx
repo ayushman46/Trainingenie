@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { listTitleClass } from "./fact-list";
 
 export type TocItem = { id: string; label: string };
 
@@ -12,15 +11,15 @@ const ACTIVE_OFFSET = 160;
 const tocNumber = (index: number) => String(index + 1).padStart(2, "0");
 
 /**
- * The desktop "On this page" rail, Nike plain: a sticky list of same-page links (render it inside a
- * column that spans the content, from `lg`) on a grey hairline track. The current section's link is
- * ink with aria-current="location", and its stretch of the track turns ink; the others are grey and
- * darken on hover. No red, no dots. `numbered` adds plain grey "01", "02", … before each label (ink
- * for the current one). Current means the last section whose top has passed 160px from the viewport
- * top, or the final one once the page bottom is reached. Plain anchor links, so it works without
- * JavaScript (SmoothAnchors adds the smooth scroll). On phones the page renders its own open list
- * under the hero instead. While the rail is not rendered (an ancestor is display:none, as below `lg`
- * on /what-we-do), each scroll frame returns before measuring anything; a resize that shows it again
+ * The desktop "On this page" rail: a sticky list of same-page links (render it inside a column that
+ * spans the content, from `lg`) on a hairline track, under a mono title with the red square. The
+ * current section's link is ink with aria-current="location", and its stretch of the track turns
+ * bulb red; the others are grey and darken on hover. `numbered` adds mono "01", "02", … before each
+ * label. Current means the last section whose top has passed 160px from the viewport top, or the
+ * final one once the page bottom is reached. Plain anchor links, so it works without JavaScript
+ * (SmoothAnchors adds the smooth scroll). On phones the page renders its own open list under the
+ * hero instead. While the rail is not rendered (an ancestor is display:none, as below `lg` on
+ * /what-we-do), each scroll frame returns before measuring anything; a resize that shows it again
  * runs the full update.
  */
 export function StickyToc({ items, numbered = false, title = "On this page", id = "toc-title", className = "" }: { items: TocItem[]; numbered?: boolean; title?: string; id?: string; className?: string }) {
@@ -53,15 +52,15 @@ export function StickyToc({ items, numbered = false, title = "On this page", id 
   }, [items]);
 
   return <nav ref={navRef} aria-labelledby={id} className={`sticky top-[116px] ${className}`}>
-    <p id={id} className={listTitleClass}>{title}</p>
+    <p id={id} className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />{title}</p>
     {/* The 1px track is the list's left border; each link's own 2px border sits over it (-ml-px) and
-        turns ink for the current section. Links are padded to a 36px row pitch, so the hit areas meet. */}
+        turns red for the current section. Links are padded to a 36px row pitch, so the hit areas meet. */}
     <ol className="mt-4 border-l border-border type-ui">
       {items.map((item, index) => {
         const current = item.id === active;
         return <li key={item.id}>
-          <a href={`#${item.id}`} aria-current={current ? "location" : undefined} className={`-ml-px flex gap-3 border-l-2 py-1.5 pl-4 transition-colors focus-visible:rounded-none ${current ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
-            {numbered && <span aria-hidden="true" className="shrink-0 tabular-nums">{tocNumber(index)}</span>}
+          <a href={`#${item.id}`} aria-current={current ? "location" : undefined} className={`-ml-px flex gap-3 border-l-2 py-1.5 pl-4 transition-colors focus-visible:rounded-none ${current ? "border-accent text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+            {numbered && <span aria-hidden="true" className="shrink-0 pt-[0.2em] type-mono tabular-nums">{tocNumber(index)}</span>}
             <span>{item.label}</span>
           </a>
         </li>;

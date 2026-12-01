@@ -3,15 +3,18 @@ import type { ReactNode } from "react";
 import { Cin } from "@/components/company/cin";
 import { CompanyLinks } from "@/components/company/company-links";
 import { OnThisPage } from "@/components/company/on-this-page";
-import { Accordion } from "@/components/kit/accordion";
+import { EmblemDots } from "@/components/brand/emblem-dots";
+import { EMBLEM_BY_PATH } from "@/components/brand/emblems";
 import { AREAS, TOTAL_TOPICS } from "@/components/site/areas";
+import { Accordion, AccordionItem } from "@/components/sui/tabs";
 import { ClosingBand } from "@/components/tg/closing-band";
-import { FactList, listTitleClass } from "@/components/tg/fact-list";
+import { FactList } from "@/components/tg/fact-list";
+import { HalftonePanel } from "@/components/tg/halftone-panel";
 import { Label } from "@/components/tg/label";
 import { PageHero } from "@/components/tg/page-hero";
 import { LinkRows } from "@/components/tg/programme-list";
-import { Pull } from "@/components/tg/pull";
 import { Section } from "@/components/tg/section";
+import { StatRow } from "@/components/tg/stat-row";
 import { TextLink } from "@/components/tg/text-link";
 import { ValuesList } from "@/components/tg/values-list";
 import { ClientOnly } from "@/components/utility/client-only";
@@ -98,7 +101,7 @@ export default function Page() {
     <PageHero crumbs={[{ label: "About" }]} label="About" title="A learning partner built around the real requirement" lead="TraininGenie delivers high-quality, enriching training intended to help organizations meet demanding markets and create long-term value by increasing organizational capability, productivity, and competitive edge." meta={meta} secondary={{ label: "Company record", href: "#company" }} aside={<OnThisPage items={chapters} />} />
 
     {/* Who we are: the brand and what the company does, with the four areas as an index into the catalogue.
-        The name and the tagline read as a Nike title and subtitle: ink, then grey (no red). */}
+        The name and the tagline read as a title and subtitle: ink, then grey. */}
     <Section id="who-we-are" divider labelledBy="about-who">
       <div className={split}>
         <div data-reveal className={left}>
@@ -108,30 +111,31 @@ export default function Page() {
           <p className="mt-5 max-w-measure type-body text-copy">TraininGenie specializes in need-based customized training, and standard offerings can be fine-tuned to specific requirements.</p>
         </div>
         <div className={right}>
-          <h3 className={listTitleClass}>What we train</h3>
+          <h3 className="type-mono text-muted-foreground">What we train</h3>
           <LinkRows className="mt-4" items={AREAS.map((area) => ({ href: area.href, title: area.title, meta: `${area.topics} topics · ${area.groups.length} ${area.groups.length === 1 ? "group" : "groups"}` }))} />
           <div className="mt-8 flex flex-wrap gap-x-10 gap-y-5"><TextLink href="/corporate-training-services">All training topics</TextLink><TextLink href="/training-methodology">See how we work</TextLink></div>
         </div>
       </div>
     </Section>
 
-    {/* What the company aims for, in the page's one grey band: the vision beside the mission. */}
-    <Section id="vision" tone="tint">
-      <section aria-label="Vision and mission" className={split}>
-        <div data-reveal className={left}>
-          <Label>Vision</Label>
-          <h2 className="mt-5 max-w-[20ch] type-h2 text-foreground">Inspire people to realize their potential through superior training solutions.</h2>
+    {/* What the company aims for, in the page's dark statement band: the vision as a two-tone
+        statement, the mission in two ruled cells under it (its label above its text), then three facts counted from the data. */}
+    <Section id="vision" tone="night" ariaLabel="Vision and mission" className="!py-16 lg:!py-24">
+      <div data-reveal className="flex flex-col items-center text-center">
+        <Label boxed>Vision</Label>
+        <h2 className="mt-8 max-w-[22ch] type-statement text-night-foreground">Inspire people to realize their potential <span className="text-night-muted">through superior training solutions.</span></h2>
+      </div>
+      <div data-reveal className="mt-12 grid gap-px border border-night-border bg-night-border lg:mt-16 lg:grid-cols-2">
+        <div className="bg-night p-6 lg:p-8">
+          <Label tone="night">Mission</Label>
+          <p className="mt-5 type-body text-night-foreground">TraininGenie aims to empower people to hone their skills, equip participants with useful knowledge, improve on-the-job productivity, support organizational objectives, and work as partners with clients and participants.</p>
         </div>
-        <div className={right}>
-          <Label>Mission</Label>
-          <p className="mt-5 max-w-measure type-body text-copy">TraininGenie aims to empower people to hone their skills, equip participants with useful knowledge, improve on-the-job productivity, support organizational objectives, and work as partners with clients and participants.</p>
-          <p className="mt-4 max-w-measure type-body text-copy">This includes corporate training, certification preparation where applicable, process frameworks, and governance, risk and compliance learning for organizations of different sizes.</p>
-        </div>
-      </section>
+        <p className="bg-night p-6 type-body text-night-muted lg:p-8">This includes corporate training, certification preparation where applicable, process frameworks, and governance, risk and compliance learning for organizations of different sizes.</p>
+      </div>
+      <StatRow tone="night" className="mt-6 lg:mt-10" items={[{ value: CLIENT_REFERENCES.length, label: "Selected clients" }, { value: TRAINING_PILLARS.length, label: "Training areas" }, { value: TOTAL_TOPICS, label: "Topics in the catalogue" }]} />
     </Section>
 
-    {/* What the company believes, back on white: the PRIDE values, then the learning philosophy. No divider:
-        the change from the grey band already separates it. */}
+    {/* What the company believes: the PRIDE values as a ruled grid, then the learning philosophy. */}
     <Section id="values" labelledBy="about-values">
       <div data-reveal className={`${split} lg:items-end`}>
         <div className={left}>
@@ -140,14 +144,20 @@ export default function Page() {
         </div>
         <p className={`${right} max-w-measure type-lead text-copy`}>Passion, Respect, Innovation, Determination, and Enthusiasm guide the learning experience.</p>
       </div>
-      <ValuesList className="mt-12 lg:mt-14" />
+      <ValuesList className="mt-10 lg:mt-14" />
 
-      {/* The values list closes on its own hairline, so this part opens on space alone, not on another
-          border-t + pt-14 (a second rule here would double the first). */}
-      <section id="philosophy" aria-labelledby="about-philosophy" className="mt-20 md:mt-24">
-        <Label as="h2" id="about-philosophy">Learning philosophy</Label>
-        <Pull quote="Knowledge. Hands-On. Fun." className="mt-6 max-w-measure">Training should be practical, engaging, knowledge-rich, and participatory. That philosophy supports the requirements-driven approach across technology, people, leadership, management systems, standards, and GRC learning.</Pull>
-        <div className="mt-10"><TextLink href="/training-methodology">See how we work</TextLink></div>
+      {/* The learning philosophy: its three words as a statement, beside a halftone panel that carries
+          the page's dot-matrix emblem (decorative). */}
+      <section id="philosophy" aria-labelledby="about-philosophy" className="mt-16 grid scroll-mt-24 gap-y-10 md:mt-24 lg:grid-cols-12 lg:items-stretch lg:gap-x-10">
+        <div className="lg:col-span-7">
+          <Label as="h2" id="about-philosophy">Learning philosophy</Label>
+          <p className="mt-6 type-statement text-foreground">Knowledge. Hands-On. <span className="text-accent">Fun.</span></p>
+          <p className="mt-6 max-w-measure type-lead text-copy">Training should be practical, engaging, knowledge-rich, and participatory. That philosophy supports the requirements-driven approach across technology, people, leadership, management systems, standards, and GRC learning.</p>
+          <div className="mt-8"><TextLink href="/training-methodology" arrow="right">See how we work</TextLink></div>
+        </div>
+        <HalftonePanel className="min-h-[200px] lg:col-span-4 lg:col-start-9 lg:min-h-[280px]">
+          <EmblemDots name={EMBLEM_BY_PATH["/about-us"]} tone="night" columns={34} className="absolute -bottom-4 right-0 -z-10 size-[78%] opacity-90" />
+        </HalftonePanel>
       </section>
     </Section>
 
@@ -163,13 +173,14 @@ export default function Page() {
         <div className={`${right} ${besideHeading}`}>
           <p className="max-w-measure type-lead text-foreground">Mousumi brings more than two decades of experience across multiple businesses and industries. Her experience includes navigating challenges involving people, process, products, and technology.</p>
           <p className="mt-5 max-w-measure type-body text-copy">She has worked with teams establishing and executing mid-to-large delivery units focused on end-customer delight. The company ambition is to become a learning provider of choice for participants and corporates.</p>
-          <div className="mt-8"><TextLink href="/our-team">Founder profile</TextLink></div>
+          <div className="mt-8"><TextLink href="/our-team" arrow="right">Founder profile</TextLink></div>
         </div>
       </div>
     </Section>
 
-    {/* The registered company and its record, beside the questions people ask about the company */}
-    <Section id="company" divider labelledBy="about-company">
+    {/* The registered company and its record on the deeper cream band, beside the questions people ask
+        about the company */}
+    <Section id="company" tone="tint" labelledBy="about-company">
       <div className={split}>
         <div className={left}>
           <div data-reveal>
@@ -177,16 +188,17 @@ export default function Page() {
             <h2 id="about-company" className="mt-5 type-h2 text-foreground">The registered company</h2>
             <p className="mt-6 max-w-measure type-lead text-copy">TraininGenie (also written Training Genie) is a corporate training and learning and development company.</p>
           </div>
-          {/* Stacked on phones, where the longer values (the location, the delivery line) would wrap
-              right-aligned beside the term; inline from sm. The copy button takes the record as text,
-              and when no clipboard is available it selects the record instead. */}
-          <div className="mt-12">
+          {/* The record as a description list on a paper sheet. Stacked on phones, where the longer
+              values (the location, the delivery line) would wrap right-aligned beside the term; inline
+              from sm. The copy button takes the record as text, and when no clipboard is available it
+              selects the record instead. */}
+          <div className="mt-10 border border-border bg-surface p-5 sm:p-7">
             <div id="company-record"><FactList title="Company record" headingLevel={3} rows={companyDetails} layout="auto" /></div>
             <ClientOnly><CopyButton label="Copy company record" what="company record" value={companyRecord} target="company-record" className="mt-2" /></ClientOnly>
           </div>
           {/* For a supplier onboarding: the enquiry form, preset to vendor documents, with email as the second route
               (which documents exist is the owner's to say, so none are listed). */}
-          <section aria-labelledby="about-procurement" className="mt-12 border-t border-border-strong pt-6">
+          <section aria-labelledby="about-procurement" className="mt-10 border-t border-border-strong pt-6">
             <h3 id="about-procurement" className="type-h3 text-foreground">For procurement teams</h3>
             <p className="mt-3 max-w-measure type-body text-copy">Empanelling TraininGenie as a vendor? Request registration documents, and mention your vendor form or document checklist. The legal entity and CIN are in the company record above.</p>
             <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3"><TextLink href="/contact-us?type=vendor#enquiry">Request vendor registration documents</TextLink><TextLink href={`mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent("Vendor registration documents request")}`}>Or email us</TextLink></div>
@@ -195,13 +207,15 @@ export default function Page() {
         {/* Its own h2, so the accordion's h3 questions sit under it */}
         <div className={`${right} ${besideHeading}`}>
           <h2 className="type-h3 text-foreground">Questions about the company</h2>
-          <Accordion className="mt-6" items={questions} />
-          <div className="mt-8"><TextLink href="/faqs">Read the FAQs</TextLink></div>
+          <Accordion className="mt-6">
+            {questions.map(({ question, answer }) => <AccordionItem key={question} title={question}><p className="max-w-measure type-body text-copy">{answer}</p></AccordionItem>)}
+          </Accordion>
+          <div className="mt-8"><TextLink href="/faqs" arrow="right">Read the FAQs</TextLink></div>
         </div>
       </div>
     </Section>
 
-    <CompanyLinks current="/about-us" />
+    <CompanyLinks current="/about-us" divider={false} />
     <ClosingBand />
     {jsonLd({ "@context": "https://schema.org", "@type": "AboutPage", "@id": `${SITE_URL}/about-us#webpage`, name: "About TraininGenie", url: `${SITE_URL}/about-us`, isPartOf: { "@id": WEBSITE_ID }, about: { "@id": ORGANIZATION_ID }, mainEntity: { "@id": ORGANIZATION_ID } })}
   </>;

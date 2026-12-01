@@ -1,10 +1,10 @@
-import { Geist } from "next/font/google";
+import { Inter_Tight, Reddit_Mono } from "next/font/google";
 
-// The site's typeface: a plain, neutral grotesque in the Helvetica tradition (the stand-in for
-// nike.com's Helvetica Now), used for display and text alike. Variable and self-hosted by next/font,
-// so the production CSP (font-src 'self') holds.
-//
-// The condensed campaign face (Archivo, for the landing slogan only) is NOT loaded here: this module
-// is imported by the root layout, so anything in it is preloaded on every route. It lives in
-// src/components/brand/slogan-font.ts, which only the landing page imports.
-export const geist = Geist({ subsets: ["latin"], display: "swap", variable: "--font-geist" });
+// The site's typeface: Inter Tight, a neo-grotesque in the Helvetica tradition drawn for tight
+// setting, used for display and text alike. Display sizes are set at regular weight with tight
+// tracking (see the type utilities in globals.css). Variable and self-hosted by next/font, so the
+// production CSP (font-src 'self') holds.
+export const sans = Inter_Tight({ subsets: ["latin"], display: "swap", variable: "--font-inter-tight" });
+
+// The mono face for labels, numbers and small meta lines (Supply UI's --ui-font-mono).
+export const mono = Reddit_Mono({ subsets: ["latin"], display: "swap", variable: "--font-reddit-mono" });

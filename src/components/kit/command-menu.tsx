@@ -165,11 +165,11 @@ export function CommandMenu() {
     {/* The field is Nike's grey search pill; its keyboard focus shows as an ink ring inside the pill. On
         phones the row is the 64px of the header bar, on the page's 20px gutter. */}
     <div className="flex h-16 items-center gap-2 px-5 sm:h-auto sm:gap-3 sm:p-4">
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full bg-field pl-4 pr-2 transition-shadow duration-200 has-[input:focus-visible]:shadow-[inset_0_0_0_1.5px_var(--foreground)]">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-none bg-field pl-4 pr-2 transition-shadow duration-200 has-[input:focus-visible]:shadow-[inset_0_0_0_1.5px_var(--foreground)]">
       <SearchIcon className="size-[18px] text-foreground" />
       <input ref={inputRef} type="text" role="combobox" aria-expanded={shown && ordered.length > 0} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={shown && engaged && ordered.length > 0 ? optionId(active) : undefined} aria-label="Search topics and pages" placeholder="Search topics, e.g. Azure" autoComplete="off" spellCheck={false} value={query} onChange={(event) => { setQuery(event.target.value); setActive(0); }} onKeyDown={onKeyDown} className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-base text-foreground outline-hidden placeholder:text-muted-foreground max-[399px]:placeholder:text-[0.9375rem]" />
       </div>
-      <button type="button" onClick={close} aria-keyshortcuts="Escape" className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-200 hover:bg-field"><CloseIcon className="size-4" /><span className="sr-only">Close search</span></button>
+      <button type="button" onClick={close} aria-keyshortcuts="Escape" className="inline-flex size-11 shrink-0 items-center justify-center rounded-none text-foreground transition-colors duration-200 hover:bg-field"><CloseIcon className="size-4" /><span className="sr-only">Close search</span></button>
     </div>
     <p className="sr-only" aria-live="polite">{typed ? (results.length ? `${results.length} result${results.length === 1 ? "" : "s"}` : `Nothing matches “${typed}”`) : ""}</p>
     <div ref={listRef} id={listId} role="listbox" aria-label="Search results" className={`overflow-y-auto overscroll-contain px-2.5 pb-2.5 [scrollbar-width:thin] [scrollbar-color:var(--border-strong)_transparent] max-sm:min-h-0 sm:max-h-[min(62vh,30rem)] ${results.length > 0 ? "max-sm:flex-1" : ""}`}>
@@ -207,13 +207,13 @@ export function CommandMenu() {
  * hover (`filled` gives it the grey pill fill at rest too).
  */
 export function SearchButton({ compact = false, filled = false, className = "" }: { compact?: boolean; filled?: boolean; className?: string }) {
-  if (compact) return <button type="button" onClick={openSiteSearch} aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K" className={`relative inline-flex size-11 items-center justify-center rounded-full border border-transparent text-foreground transition-colors duration-200 before:absolute before:-inset-0.5 ${filled ? "bg-field hover:bg-border" : "hover:bg-field"} ${className}`}><SearchIcon className="size-[18px]" /></button>;
-  return <button type="button" onClick={openSiteSearch} aria-keyshortcuts="Control+K Meta+K" className={`inline-flex h-10 items-center gap-2.5 rounded-full border border-transparent bg-field pl-3 pr-5 text-[1rem] text-muted-foreground transition-colors duration-200 hover:bg-border hover:text-foreground ${className}`}><SearchIcon className="size-[18px] text-foreground" /><span>Search</span></button>;
+  if (compact) return <button type="button" onClick={openSiteSearch} aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K" className={`relative inline-flex size-11 items-center justify-center rounded-none border border-transparent text-foreground transition-colors duration-200 before:absolute before:-inset-0.5 ${filled ? "bg-field hover:bg-border" : "hover:bg-field"} ${className}`}><SearchIcon className="size-[18px]" /></button>;
+  return <button type="button" onClick={openSiteSearch} aria-keyshortcuts="Control+K Meta+K" className={`inline-flex h-10 items-center gap-2.5 rounded-none border border-transparent bg-field pl-3 pr-5 text-[1rem] text-muted-foreground transition-colors duration-200 hover:bg-border hover:text-foreground ${className}`}><SearchIcon className="size-[18px] text-foreground" /><span>Search</span></button>;
 }
 
 /** Field-shaped trigger that opens site search, for placing search inline in page content (the 404 page). */
 export function SearchField({ placeholder, className = "" }: { placeholder: string; className?: string }) {
-  return <button type="button" onClick={openSiteSearch} aria-keyshortcuts="Control+K Meta+K" className={`flex h-12 w-full items-center gap-3 rounded-full border border-transparent bg-field px-5 text-left text-[1rem] text-muted-foreground transition-colors duration-200 hover:bg-border hover:text-foreground ${className}`}>
+  return <button type="button" onClick={openSiteSearch} aria-keyshortcuts="Control+K Meta+K" className={`flex h-12 w-full items-center gap-3 rounded-none border border-transparent bg-field px-5 text-left text-[1rem] text-muted-foreground transition-colors duration-200 hover:bg-border hover:text-foreground ${className}`}>
     <SearchIcon className="size-[18px] text-foreground" />
     <span className="min-w-0 flex-1 truncate">{placeholder}</span>
   </button>;

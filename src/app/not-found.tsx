@@ -4,7 +4,8 @@ import { SearchField } from "@/components/kit/command-menu";
 import { ButtonLink } from "@/components/tg/button";
 import { DotNumeral } from "@/components/tg/dot-numeral";
 import { ClientOnly } from "@/components/utility/client-only";
-import { StatusLinks, StatusState } from "@/components/utility/status-state";
+import { LinkRows } from "@/components/tg/programme-list";
+import { StatusState } from "@/components/utility/status-state";
 import { COMPANY_NAME, COURSES, FAQS, METHOD_STEPS } from "@/data";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
@@ -19,13 +20,15 @@ const links = [
 ];
 
 // Site search needs JavaScript, so its trigger is only rendered in the browser; the links work without it. It
-// comes after the links, so its arrival once the page hydrates never pushes them down, and draws no rule of its
-// own: the links' last hairline already closes the list above it.
+// comes after the links, in a paper panel, so its arrival once the page hydrates never pushes them down.
 const after = <>
-  <StatusLinks title="Where to go next" links={links} className="mt-12" />
+  <nav aria-labelledby="status-links" className="mt-12">
+    <h2 id="status-links" className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />Where to go next</h2>
+    <LinkRows items={links} className="mt-4" />
+  </nav>
   <ClientOnly>
-    <div className="mt-12">
-      <p className="type-ui font-medium text-foreground">Or search the site</p>
+    <div className="mt-10 border border-border bg-surface p-5">
+      <p className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />Or search the site</p>
       <SearchField placeholder="Search topics and pages" className="mt-3" />
     </div>
   </ClientOnly>

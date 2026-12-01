@@ -1,4 +1,6 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { EmblemDots } from "@/components/brand/emblem-dots";
 import { EMBLEM_BY_PATH } from "@/components/brand/emblems";
 import { groupAnchor, type Programme } from "@/components/catalogue/utils";
 import { PAST_TRAINING_GROUPS, type PastTraining } from "@/components/company/past-training-groups";
@@ -8,14 +10,15 @@ import { ButtonLink } from "./button";
 import { ClientProof } from "./client-proof";
 import { ClosingBand } from "./closing-band";
 import { DeliveryLine } from "./delivery-line";
-import { IndexList, type IndexSection } from "./index-list";
+import { HalftonePanel } from "./halftone-panel";
+import { ArrowIcon } from "./icons";
 import { MediaTile, MediaTileGrid } from "./media-tile";
 import { MethodStepsDisclosure } from "./method-steps";
 import { PageHero } from "./page-hero";
 import { PhaseLine } from "./phase-line";
 import { Point } from "./point";
 import { ProgrammeFeature } from "./programme-feature";
-import { CustomizedTile, ProgrammeRows } from "./programme-rows";
+import { ProgrammeRows } from "./programme-rows";
 import { Section, type SectionTone } from "./section";
 import { HEAD, RowHead, SectionHead } from "./section-head";
 import { TextLink } from "./text-link";
@@ -79,10 +82,10 @@ export function HowItWorks({ principles, tone, divider = false }: { principles?:
     <RowHead id="approach-heading" title="How it works" action={<TextLink href="/training-methodology" size="sm">See how we work</TextLink>} intro="The approach begins by understanding the client problem and the desired outcome. That context shapes the learning experience, the activities, and the practical application." />
     <div data-reveal className={HEAD.rowBody}>
       <PhaseLine size="compact" className="max-md:hidden" />
-      {principles && <ul className="mt-10 grid gap-8 border-t border-border pt-8 max-md:mt-0 max-md:border-t-0 max-md:pt-0 md:grid-cols-3 md:gap-10">
-        {principles.map(([name, text]) => <li key={name}>
-          <h3 className="type-ui font-medium text-foreground">{name}</h3>
-          <p className="mt-1 max-w-measure type-ui text-copy">{text}</p>
+      {principles && <ul className="mt-10 grid border-l border-t border-border max-md:mt-0 md:grid-cols-3">
+        {principles.map(([name, text]) => <li key={name} className="border-b border-r border-border bg-surface p-5 lg:p-6">
+          <h3 className="flex items-center gap-2 type-mono text-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />{name}</h3>
+          <p className="mt-3 max-w-measure type-ui text-copy">{text}</p>
         </li>)}
       </ul>}
       <div className={`mt-8 grid gap-6 border-t border-border pt-0 md:grid-cols-12 md:items-start ${principles ? "" : "max-md:mt-0"}`}>
@@ -105,15 +108,15 @@ function DeliveredRow({ item, linked = true }: { item: PastTraining; linked?: bo
   return <div className="py-5 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-rows-[auto_1fr_auto] md:gap-x-10">
     <h3 className="type-ui font-medium text-pretty text-foreground">{item.title}</h3>
     {item.about && <p className="mt-1 max-w-measure type-ui text-copy md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0">{item.about}</p>}
-    <p className="mt-2 type-label text-muted-foreground md:col-start-1 md:row-start-2 md:mt-1">{item.tags.join(" · ")}</p>
+    <p className="mt-2 type-mono text-muted-foreground md:col-start-1 md:row-start-2 md:mt-2">{item.tags.join(" · ")}</p>
     {linked && item.programme && <div className="mt-4 md:col-start-2 md:row-start-3 md:mt-3"><TextLink href={item.programme.href} size="sm">See the programme<span className="sr-only">: {item.programme.title}</span></TextLink></div>}
   </div>;
 }
 
 /**
  * A training area page, overview first, then the detail, every part open rather than boxed: the hero
- * with a plain "Training area" label, the client proof row and an index of the area (one closed row
- * below `lg`), who it is for, every topic by group (the page's one grey band) with a link to ask about
+ * with a plain "Training area" label, the client proof row closed by the delivery promise, and an index of the area (a bulb-red
+ * halftone panel with the area emblem, its topic count and groups, and a dark card of its programmes), who it is for, every topic by group (the page's one grey band) with a link to ask about
  * them, the focused programmes across the full width (several as a row of media tiles closed by the
  * customized tile in its last cell; one in full beside its panel, with the customized option under
  * the panel), the area's recently delivered trainings where there are any, how a programme is shaped
@@ -131,13 +134,51 @@ export function AreaPage({ slug, title, intro, overview, catalogue, programmes, 
   const delivered = PAST_TRAINING_GROUPS.filter((group) => group.area?.slug === slug).flatMap((group) => group.items);
   const enquire = (topic: string) => `/contact-us?topic=${encodeURIComponent(topic)}#enquiry`;
   // On phones the option's title is set a step under the programme it follows (17px), so it never outranks it.
-  const customized = <Point label="Customized" title={<span className="max-md:text-[1.0625rem] max-md:font-medium max-md:tracking-[-0.005em]">Customized training</span>} action={<TextLink href="#approach" arrow="down">How it works</TextLink>}>TraininGenie specializes in {needBased} customized training, and standard offerings can be {fineTuned} to specific requirements.</Point>;
+  // No label: "Customized" over "Customized training" would only say it twice.
+  const customized = <Point title={<span className="max-md:text-[1.0625rem] max-md:font-medium max-md:tracking-[-0.005em]">Customized training</span>} action={<TextLink href="#approach" arrow="down">How it works</TextLink>}>TraininGenie specializes in {needBased} customized training, and standard offerings can be {fineTuned} to specific requirements.</Point>;
 
-  // The hero's index: each topic group with its count, then the programme pages.
-  const index: IndexSection[] = [
-    { rows: groups.map((group) => ({ href: `#${groupAnchor(group.title)}`, label: group.title, count: group.items.length, unit: "topics" })) },
-    ...(count > 0 ? [{ heading: count === 1 ? "Focused programme" : "Focused programmes", rows: programmes.items.map((programme) => ({ href: `/${programme.slug}`, label: programme.title, arrow: "right" as const })) }] : []),
-  ];
+  // The customized option as the programme row's last tile (areas with several programmes): the
+  // method's emblem, the same sentence, and how it is delivered where the programme tiles list their
+  // key topics, so the tile is as full as its neighbours. It links to how it works on this page.
+  const customizedTile = <MediaTile aspect="square" layout="row" href="#approach" emblem="methodology" title="Customized training"
+    meta={<>TraininGenie specializes in {needBased} customized training, and standard offerings can be {fineTuned} to specific requirements.</>}
+    note={<span className="mt-2 block border-t border-border pt-3"><span className="mb-1 block type-mono text-muted-foreground">{UI_LABELS.delivered}</span>{DELIVERY_PROMISE}</span>} />;
+
+  // The hero's index: a bulb-red halftone panel with the area's emblem and a paper card of its topic
+  // count and groups (each a jump to its cell below; the group rows show from lg, where the panel
+  // has a column of its own, and only when there are several: one group's row would repeat the
+  // count above it), then a dark card of the programme pages. From lg the emblem sits small in the
+  // panel's top right corner, above the card, so the index is about as tall as the text beside it.
+  const indexRow = "group/index flex min-h-11 items-center justify-between gap-4 py-2 type-ui";
+  const index = <nav aria-labelledby="in-this-area">
+    <HalftonePanel className="flex items-end justify-between gap-4 p-4 sm:p-5 lg:flex-col-reverse lg:items-stretch lg:justify-start">
+      <div className="min-w-0 flex-1 bg-surface p-5 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] max-lg:max-w-[16rem]">
+        <p id="in-this-area" className="type-mono text-muted-foreground">In this area</p>
+        <p className="mt-3 flex items-baseline gap-2"><span className="type-figure text-foreground">{topics}</span><span className="type-ui text-copy">topics</span></p>
+        {groups.length > 1 && <ul className="mt-4 border-t border-border max-lg:hidden">
+          {groups.map((group) => <li key={group.title} className="border-b border-border last:border-b-0">
+            <a href={`#${groupAnchor(group.title)}`} className={`${indexRow} text-foreground`}>
+              <span className="decoration-1 underline-offset-4 group-hover/index:underline group-focus-visible/index:underline">{group.title}</span>
+              <span className="shrink-0 type-mono tabular-nums text-muted-foreground">{group.items.length}<span className="sr-only"> topics</span></span>
+            </a>
+          </li>)}
+        </ul>}
+        {groups.length > 1 && <p className="mt-3 type-mono text-muted-foreground lg:hidden">{groups.length} groups</p>}
+      </div>
+      <EmblemDots name={EMBLEM_BY_PATH[area.href]} tone="night" columns={34} className="size-24 shrink-0 opacity-90 min-[400px]:size-28 lg:size-24 lg:self-end" />
+    </HalftonePanel>
+    {count > 0 && <div className="mt-3 bg-night p-5 text-night-foreground">
+      <p className="type-mono text-night-muted">{count === 1 ? "Focused programme" : "Focused programmes"}</p>
+      <ul className="mt-3">
+        {programmes.items.map((programme) => <li key={programme.slug} className="border-t border-night-border">
+          <Link href={`/${programme.slug}`} className={indexRow}>
+            <span className="decoration-1 underline-offset-4 group-hover/index:underline group-focus-visible/index:underline">{programme.title}</span>
+            <ArrowIcon className="size-4 text-night-muted transition-transform duration-200 group-hover/index:translate-x-[3px] group-focus-visible/index:translate-x-[3px]" />
+          </Link>
+        </li>)}
+      </ul>
+    </div>}
+  </nav>;
 
   return <>
     <PageHero
@@ -148,12 +189,13 @@ export function AreaPage({ slug, title, intro, overview, catalogue, programmes, 
       lead={intro}
       primary={{ label: programmes.discuss ?? PRIMARY_CTA.label, href: enquire(title) }}
       secondary={{ label: `Browse the ${topics} topics`, href: "#topics" }}
-      proof={<ClientProof />}
-      // Below lg the delivery promise comes first, as the hero's meta line under the pills, above the closed index row.
-      aside={<div className="flex flex-col">
-        <IndexList id="in-this-area" title="In this area" sections={index} collapsible />
-        <p className="mt-5 type-ui text-copy max-lg:order-first max-lg:mt-0 max-lg:mb-6 lg:mt-8">{DELIVERY_PROMISE}</p>
-      </div>}
+      // The delivery promise closes the text column, under the client proof, at every width: the
+      // text then runs about as far down as the index beside it, and on phones it stays above the index.
+      proof={<>
+        <ClientProof />
+        <p className="mt-6 flex items-start gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="mt-[0.45em] size-1.5 shrink-0 bg-accent" />{DELIVERY_PROMISE}</p>
+      </>}
+      aside={index}
     />
 
     {/* Who it is for: where the area lists its audiences, they answer first and the statement follows */}
@@ -163,13 +205,13 @@ export function AreaPage({ slug, title, intro, overview, catalogue, programmes, 
         {/* Each programme's audience under its title, between hairlines; three run as one row from lg, so
             no cell is left empty. Once the list has columns each cell draws both its rules, so they break at the gutter. */}
         {overview.audiences ? <>
-          <ul className={`grid border-t border-border ${count === 3 ? "lg:grid-cols-3 lg:gap-x-12 lg:border-t-0" : "sm:grid-cols-2 sm:gap-x-12 sm:border-t-0"}`}>
-            {programmes.items.map((programme) => <li key={programme.slug} className={`border-b border-border py-4 ${count === 3 ? "lg:border-t" : "sm:border-t"}`}>
-              <p className="type-label text-muted-foreground">{programme.title}</p>
-              <p className="mt-1 type-body text-foreground">{programme.audience}</p>
+          <ul className={`grid border-l border-t border-border ${count === 3 ? "lg:grid-cols-3" : "sm:grid-cols-2"}`}>
+            {programmes.items.map((programme) => <li key={programme.slug} className="border-b border-r border-border bg-surface p-5 lg:p-6">
+              <p className="flex items-start gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="mt-[0.45em] size-1.5 shrink-0 bg-accent" />{programme.title}</p>
+              <p className="mt-3 type-body text-foreground">{programme.audience}</p>
             </li>)}
           </ul>
-          <p className="mt-6 max-w-measure type-body text-copy">{overview.statement}</p>
+          <p className="mt-8 max-w-measure type-body text-copy">{overview.statement}</p>
         </> : overview.support?.length ? <div className="grid gap-x-12 gap-y-6 md:grid-cols-2">
           <p className="max-w-measure type-lead text-foreground">{overview.statement}</p>
           <div className="space-y-4">{overview.support.map((text) => <p key={text} className="max-w-measure type-body text-copy">{text}</p>)}</div>
@@ -200,9 +242,10 @@ export function AreaPage({ slug, title, intro, overview, catalogue, programmes, 
         <div data-reveal>
           {count === 1
             ? <ProgrammeFeature programme={programmes.items[0]} aside={customized}><ButtonLink href={enquire(programmes.items[0].title)}>{PRIMARY_CTA.label}</ButtonLink></ProgrammeFeature>
-            : <ProgrammeRows items={programmes.items} showAudience={programmes.showAudience !== false} extra={<CustomizedTile />} />}
+            : <ProgrammeRows items={programmes.items} showAudience={programmes.showAudience !== false} extra={customizedTile} />}
         </div>
-        {note}
+        {/* From lg the note's heading and its two paragraphs each take a third of the row, under the tiles' columns, so no part of the row is left empty. */}
+        {note && <div className="lg:[&>*]:grid lg:[&>*]:grid-cols-3 lg:[&>*]:gap-x-5 lg:[&>*>p]:mt-0">{note}</div>}
       </div>
     </Section>}
 
@@ -228,7 +271,7 @@ export function AreaPage({ slug, title, intro, overview, catalogue, programmes, 
       </div>
       <div data-reveal className="mt-6 lg:mt-8">
         <MediaTileGrid columns={3} phone="list" label="Other training areas" className="max-md:gap-y-0 md:!grid-cols-3">
-          {others.map((other) => <MediaTile key={other.slug} aspect="wide" href={other.href} emblem={EMBLEM_BY_PATH[other.href]} title={other.title} subtitle={`${other.topics} topics`} meta={other.description} />)}
+          {others.map((other) => <MediaTile key={other.slug} aspect="wide" tone="red" href={other.href} emblem={EMBLEM_BY_PATH[other.href]} title={other.title} subtitle={`${other.topics} topics`} meta={other.description} />)}
         </MediaTileGrid>
       </div>
     </Section>

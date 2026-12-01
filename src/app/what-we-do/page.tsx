@@ -13,7 +13,7 @@ import { MethodSteps, MethodStepsDisclosure } from "@/components/tg/method-steps
 import { PageHero } from "@/components/tg/page-hero";
 import { PhaseLine } from "@/components/tg/phase-line";
 import { ProgrammeList, RowLink } from "@/components/tg/programme-list";
-import { Pull } from "@/components/tg/pull";
+import { Section } from "@/components/tg/section";
 import { StickyToc, type TocItem } from "@/components/tg/sticky-toc";
 import { TextLink } from "@/components/tg/text-link";
 import { COMPANY_NAME, COURSES, FAQS, SITE_URL, TRAINING_PILLARS } from "@/data";
@@ -71,7 +71,7 @@ const ABOUT_PARAGRAPHS = [
 ];
 
 /**
- * One chapter of the page: the plain grey label, one h2 and an optional lead, then its list or visual.
+ * One chapter of the page: the mono label, one h2 and an optional lead, then its list or visual.
  * `hiddenTitle` keeps the h2 for the outline but hides it, for a chapter whose visual is its heading
  * (the delivery triplet); the visible label is then hidden from assistive technology instead.
  */
@@ -141,51 +141,65 @@ export default function WhatWeDo() {
       </Container>
     </nav>
 
+    {/* The first chapter is the page's dark statement band: the heading as a two-tone statement, the
+        lead, then three ruled cells: the philosophy line and the two supporting paragraphs. On
+        phones, where the band otherwise ran to some 26 lines of copy in a row, the two paragraphs
+        fold into one closed native disclosure row. Both copies read from ABOUT_PARAGRAPHS. */}
+    <Section id={CHAPTERS[0].id} tone="night" labelledBy="what-heading" className="!py-16 lg:!py-24">
+      <div data-reveal className="flex flex-col items-center text-center">
+        <Label boxed>{CHAPTERS[0].label}</Label>
+        <h2 id="what-heading" className="mt-8 max-w-[20ch] type-statement text-night-foreground">A serious learning partner <span className="text-night-muted">for organizations.</span></h2>
+        <p className="mt-8 max-w-measure type-lead text-night-muted">TraininGenie is a corporate training and learning and development partner. We create practical learning experiences for teams building capability across technology, leadership, business tools, management systems, standards, and governance.</p>
+      </div>
+      <div data-reveal className="mt-12 grid gap-px border border-night-border bg-night-border md:grid-cols-3 lg:mt-16">
+        <div className="bg-night p-6 lg:p-8">
+          <p className="type-h3 text-night-foreground">Knowledge. Hands-On. Fun.</p>
+          <p className="mt-2.5 type-small text-night-muted">Training should be practical, engaging, knowledge-rich, and participatory.</p>
+        </div>
+        {ABOUT_PARAGRAPHS.map((paragraph) => <p key={paragraph} className="bg-night p-6 type-small text-night-muted max-md:hidden lg:p-8">{paragraph}</p>)}
+        <details className="group/more bg-night md:hidden">
+          <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 px-6 type-ui font-medium text-night-foreground [&::-webkit-details-marker]:hidden">More about TraininGenie<span aria-hidden="true" className="type-mono text-night-muted group-open/more:hidden">Open</span><span aria-hidden="true" className="hidden type-mono text-night-muted group-open/more:inline">Close</span></summary>
+          <div className="space-y-4 px-6 pb-6">
+            {ABOUT_PARAGRAPHS.map((paragraph) => <p key={paragraph} className="type-small text-night-muted">{paragraph}</p>)}
+          </div>
+        </details>
+      </div>
+      <div className="mt-8 flex justify-center"><TextLink href="/about-us" tone="night" arrow="right">About TraininGenie</TextLink></div>
+    </Section>
+
     <Container>
-      <div className="grid border-t border-border pt-12 md:pt-16 lg:grid-cols-12 lg:gap-x-10 lg:pt-24">
+      <div className="grid pt-12 md:pt-16 lg:grid-cols-12 lg:gap-x-10 lg:pt-24">
         <div className="hidden lg:col-span-3 lg:block">
           <StickyToc items={CHAPTERS} />
         </div>
 
         {/* min-w-0: no chapter's content (a tile grid, an unbreakable line) may widen this grid item past the screen. */}
         <div className="min-w-0 lg:col-span-9">
-          {/* The pull line sits straight under the heading, so the chapter's idea reads before its prose.
-              The two supporting paragraphs sit side by side from md; on phones, where the chapter otherwise
-              ran to some 26 lines of copy in a row, they fold into one closed native disclosure row (the
-              same row as "On this page" under the hero). Both copies read from ABOUT_PARAGRAPHS. */}
-          <Chapter index={0} title="A serious learning partner for organizations.">
-            <Pull quote="Knowledge. Hands-On. Fun." className="mt-8">Training should be practical, engaging, knowledge-rich, and participatory.</Pull>
-            <p className="mt-8 max-w-measure type-lead text-copy md:mt-10">TraininGenie is a corporate training and learning and development partner. We create practical learning experiences for teams building capability across technology, leadership, business tools, management systems, standards, and governance.</p>
-            <div className="hidden gap-x-12 md:mt-8 md:grid md:grid-cols-2 md:gap-y-6">
-              {ABOUT_PARAGRAPHS.map((paragraph) => <p key={paragraph} className="max-w-measure type-body text-copy">{paragraph}</p>)}
-            </div>
-            <Disclosure title={<span>More about TraininGenie</span>} className="mt-6 md:hidden">
-              <div className="space-y-4 pt-1 pb-6">
-                {ABOUT_PARAGRAPHS.map((paragraph) => <p key={paragraph} className="max-w-measure type-small text-copy">{paragraph}</p>)}
-              </div>
-            </Disclosure>
-            <div className="mt-8 md:mt-10"><TextLink href="/about-us">About TraininGenie</TextLink></div>
-          </Chapter>
-
           <Chapter index={1} title="A broad capability, organized for clarity." lead="Browse the major areas of learning supported by TraininGenie. Each programme can be adapted around the organization, the participants, and the outcome.">
             <AreaTiles className="mt-12 lg:mt-16" />
           </Chapter>
 
           <Chapter index={2} title={WHAT_WE_DO.customTitle} lead="TraininGenie specializes in need-based customized training, and standard offerings can be fine-tuned to specific requirements.">
-            <div className="mt-12 grid gap-y-16 md:grid-cols-2 md:gap-x-12 lg:mt-16">
-              <div>
+            <div className="mt-10 grid border-l border-t border-border md:grid-cols-2 lg:mt-14">
+              <div className="border-b border-r border-border bg-surface p-5 md:flex md:flex-col md:p-7">
+                <p aria-hidden="true" className="mb-4 type-mono tabular-nums text-accent">01</p>
                 <h3 className="type-h3 text-foreground">Customized training</h3>
                 <p className="mt-4 max-w-measure type-small text-copy">{WHAT_WE_DO.customLine}</p>
-                {/* The five parts as one quiet line, not rows that look like links: each part is kept whole with
-                    its middot trailing it (a comma for screen readers), so a line breaks only between parts. */}
-                <p className="mt-9 type-label text-muted-foreground">{WHAT_WE_DO.customPartsLabel}</p>
-                <p className="mt-2 type-ui text-copy">{WHAT_WE_DO.customParts.map((part, index) => <Fragment key={part}><span className="whitespace-nowrap">{part}{index < WHAT_WE_DO.customParts.length - 1 && <><span className="sr-only">,</span><span aria-hidden="true">{"\u00a0·"}</span></>}</span>{" "}</Fragment>)}</p>
+                {/* The five parts. Phones: one quiet line, each part kept whole with its middot trailing it, so a
+                    line breaks only between parts. From md: plain ruled rows (no arrow, no hover, so they do not
+                    read as links) at the foot of the cell, ending level with the programme list beside them, so
+                    the cell is not half empty. */}
+                <div className="mt-9 md:mt-auto md:pt-9">
+                  <p className="type-mono text-muted-foreground">{WHAT_WE_DO.customPartsLabel}</p>
+                  <ul className="mt-2 type-ui text-copy md:mt-3 md:border-t md:border-border">{WHAT_WE_DO.customParts.map((part, index) => <Fragment key={part}><li className="inline whitespace-nowrap md:flex md:min-h-13 md:items-center md:whitespace-normal md:border-b md:border-border md:last:border-b-0">{part}{index < WHAT_WE_DO.customParts.length - 1 && <span aria-hidden="true" className="md:hidden">{"\u00a0·"}</span>}</li>{" "}</Fragment>)}</ul>
+                </div>
               </div>
-              <div>
+              <div className="border-b border-r border-border bg-surface p-5 md:p-7">
+                <p aria-hidden="true" className="mb-4 type-mono tabular-nums text-accent">02</p>
                 <h3 className="type-h3 text-foreground">Focused programmes</h3>
                 <p className="mt-4 max-w-measure type-small text-copy">Each programme page sets out what the subject is, the key concepts participants learn, who should attend, and how it is shaped for your team.</p>
-                {/* Phones: the last row drops its rule, as the next chapter's hairline closes the list (two full-width rules 80px apart otherwise). */}
-                <ProgrammeList className="mt-6 max-md:[&_li:last-child>a]:border-b-0" />
+                {/* The last row drops its rule: the cell's own edge closes the list. */}
+                <ProgrammeList className="mt-6 [&_li:last-child>a]:border-b-0" />
               </div>
             </div>
           </Chapter>
@@ -194,9 +208,9 @@ export default function WhatWeDo() {
               in the small grey note. */}
           <Chapter index={3} title={WHAT_WE_DO.certTitle}>
             <p className="mt-8 max-w-measure type-lead text-copy">TraininGenie&apos;s work includes corporate training, certification preparation where applicable, process frameworks, and governance, risk and compliance learning for organizations of different sizes.</p>
-            <div className="mt-10 border-t border-border pt-7 lg:mt-12">
-              <h3 className="type-ui font-medium text-foreground">How certification works</h3>
-              <p className="mt-2 max-w-measure type-small text-copy md:type-body">Examination arrangements, including vouchers and the accredited body involved, are confirmed for each engagement.</p>
+            <div className="mt-10 border border-border bg-surface p-5 md:p-7 lg:mt-12">
+              <h3 className="flex items-center gap-2 type-mono text-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />How certification works</h3>
+              <p className="mt-4 max-w-measure type-small text-copy md:type-body">Examination arrangements, including vouchers and the accredited body involved, are confirmed for each engagement.</p>
               <p className="mt-3 max-w-measure type-ui text-copy">A programme named after a standard or framework, such as ITIL or ISO, does not by itself make TraininGenie an accredited examination institute, authorized training partner, or certification body.</p>
             </div>
           </Chapter>
@@ -222,7 +236,7 @@ export default function WhatWeDo() {
                 the link's hairline closes it. */}
             <div className="mt-10 md:hidden"><PhaseLine /><MethodStepsDisclosure className="mt-8" /></div>
             <MethodSteps className="max-md:hidden mt-12 lg:mt-16" />
-            <div className="border-t border-border pt-8 md:pt-10"><TextLink href="/training-methodology">See how we work</TextLink></div>
+            <div className="pt-8 md:pt-10"><TextLink href="/training-methodology" arrow="right">See how we work</TextLink></div>
           </Chapter>
         </div>
       </div>

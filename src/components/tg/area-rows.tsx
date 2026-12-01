@@ -20,7 +20,7 @@ export function AreaRows({ areas = AREAS, includes = false, descriptionKey = "in
           {includes && <p className="mt-3 type-caption text-copy"><span className="text-muted-foreground">{UI_LABELS.includes} </span>{area.sample.join(", ")}</p>}
         </div>
         <span className="col-start-2 row-start-1 flex items-center gap-4 justify-self-end type-label font-normal tabular-nums text-muted-foreground lg:col-span-2 lg:col-start-auto lg:row-start-auto">
-          <span className="hidden sm:inline">{area.topics} topics</span>
+          <span className="hidden type-mono sm:inline">{area.topics} topics</span>
           <ArrowIcon className="size-5 text-foreground transition-transform duration-200 group-hover/row:translate-x-[3px] group-focus-visible/row:translate-x-[3px]" />
         </span>
       </Link>

@@ -3,19 +3,24 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { Field as FormField, Input, NativeSelect, Textarea } from "@/components/sui/field";
+import { ChipButton } from "@/components/sui/surfaces";
 import { Button } from "@/components/tg/button";
-import { ChevronIcon } from "@/components/tg/icons";
 import { ENQUIRY_SENT_KEY } from "@/components/utility/enquiry-echo";
-import { CONTACT_INFO, COURSES, SITE_URL, TRAINING_PILLARS } from "@/data";
+import { BEHAVIORAL_GROUPS, CONTACT_INFO, COURSES, SITE_URL, TRAINING_PILLARS } from "@/data";
 
-// Nike's form fields: white, 56px tall, an 8px radius and a 1px grey edge (#8d8d8f, 3.3:1 on white)
-// that turns ink on hover. Focus thickens the edge to 2px ink (an inset shadow, so nothing moves);
-// a field the visitor has left invalid, or that failed on submit, takes the danger colour instead,
-// at rest and in focus. In forced colours the shadow is dropped, so focus falls back to a real outline
-// (outline-hidden). Text is 17px, so iOS does not zoom the page on focus.
-const control = "mt-2.5 block w-full min-w-0 rounded-[var(--radius-control)] border border-input bg-surface px-4 type-body font-normal text-foreground [--edge:var(--foreground)] transition-[border-color,box-shadow] duration-200 placeholder:text-muted-foreground hover:border-foreground focus-visible:border-[var(--edge)] focus-visible:shadow-[inset_0_0_0_1px_var(--edge)] focus-visible:outline-hidden user-invalid:border-danger user-invalid:[--edge:var(--danger)] aria-[invalid=true]:border-danger aria-[invalid=true]:[--edge:var(--danger)]";
-const input = `${control} h-14`;
-const fieldLabel = "block min-w-0 type-ui font-medium text-foreground";
+// The fields are Supply UI's (Field, Input, Textarea, NativeSelect, ChipButton): square, with the kit's
+// own focus halo. The kit draws a one-line field as a filled box with no edge at rest; on the paper
+// panel that would not read as a field, so each one is white with a 1px edge in the form-control
+// grey (3.4:1) that turns ink on hover and focus, and the danger colour for a field the visitor has
+// left invalid or that failed on submit. 52px tall with 17px text, so iOS does not zoom on focus.
+const fill = "bg-[var(--ui-surface)] text-[1.0625rem]";
+// A one-line input's edge is the kit's --field-line (an inset outline).
+const input = `${fill} h-13 [--field-line:var(--input)] hover:[--field-line:var(--foreground)] focus:[--field-line:var(--foreground)] user-invalid:![--field-line:var(--danger)] aria-[invalid=true]:![--field-line:var(--danger)]`;
+// A textarea's and a select's edge is a real border.
+const boxed = `${fill} border-input hover:border-foreground focus:border-foreground user-invalid:!border-danger aria-[invalid=true]:!border-danger`;
+const fieldClass = "[&>.ui-label]:text-[0.9375rem]";
+const hintClass = "type-caption text-muted-foreground";
 // Required fields carry no mark: three of them are (a line under the heading says so), and the rest say "(optional)" in grey after the label.
 const Optional = () => <span className="font-normal text-muted-foreground"> (optional)</span>;
 const formats = ["Online", "Onsite", "Hybrid", "Not sure yet"];
@@ -37,9 +42,12 @@ const topicHint = "contact-topic-hint";
 // The Training topic field suggests the programme and area titles as the visitor types, and offers them as chips under
 // it (with "Not sure yet"); any other topic can still be typed.
 const topicSuggestions = [...COURSES.map((course) => course.title), ...TRAINING_PILLARS.map((pillar) => pillar.title)];
-// "Not sure yet" leads; on phones only the programme chips show, so the four area chips are hidden there.
-const topicChips = ["Not sure yet", ...topicSuggestions];
-const programmeCount = COURSES.length;
+// "Not sure yet" leads, then the four training areas (so a visitor after soft skills, say, finds a chip at every
+// width), then the programmes, then two catalogue topics often asked for by name (kept only while the leadership
+// area still lists them). On phones the chips after the areas wait behind a "More topics" toggle.
+const catalogueTopics = BEHAVIORAL_GROUPS.flatMap((group) => group.items);
+const topicChips = ["Not sure yet", ...TRAINING_PILLARS.map((pillar) => pillar.title), ...COURSES.map((course) => course.title), ...["Business Communications", "Campus to Corporate"].filter((topic) => catalogueTopics.includes(topic))];
+const phoneChips = 1 + TRAINING_PILLARS.length;
 const vendorType = "Vendor registration documents";
 const locationsHint = "contact-locations-hint";
 const timeframeHint = "contact-timeframe-hint";
@@ -96,14 +104,15 @@ function canTakeFocus(element: Element) {
 }
 
 /**
- * A titled group of fields, opened by a hairline rule rather than a box. The rule sits on a wrapper,
- * because a fieldset's own border would break around its legend.
+ * A titled group of fields, opened by a hairline rule rather than a box: the legend is a mono label
+ * behind the site's red square. The rule sits on a wrapper, because a fieldset's own border would
+ * break around its legend.
  */
 function Group({ legend, children }: { legend: string; children: ReactNode }) {
   return <div className="border-t border-border pt-6 sm:pt-8">
     <fieldset className="min-w-0">
-      <legend className="type-h4 text-foreground">{legend}</legend>
-      <div className="mt-5 space-y-6 sm:mt-7 sm:space-y-7">{children}</div>
+      <legend className="flex items-center gap-2 type-mono text-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />{legend}</legend>
+      <div className="mt-5 grid gap-6 sm:mt-7 sm:gap-7">{children}</div>
     </fieldset>
   </div>;
 }
@@ -127,6 +136,7 @@ export function ContactForm() {
   const [requestType, setRequestType] = useState("");
   const [topicValue, setTopicValue] = useState("");
   const [chipNote, setChipNote] = useState("");
+  const [moreTopics, setMoreTopics] = useState(false);
   const vendor = requestType === vendorType;
 
   // On arrival the form takes back an unsent draft from this tab, into the fields that are still empty.
@@ -277,7 +287,7 @@ export function ContactForm() {
     "aria-describedby": [hint, errors[name] && errorId(name)].filter(Boolean).join(" ") || undefined,
   });
   // The message in words only (no icon); "Error:" is read out first, for screen readers.
-  const error = (name: string) => errors[name] && <p id={errorId(name)} className="mt-2 type-label text-danger"><span className="sr-only">Error: </span>{errors[name]}</p>;
+  const error = (name: string) => errors[name] && <p id={errorId(name)} className="type-label text-danger"><span className="sr-only">Error: </span>{errors[name]}</p>;
 
   return <form ref={formRef} action={`https://formsubmit.co/${CONTACT_INFO.email}`} method="POST" onSubmit={onSubmit} onInvalidCapture={onInvalid} onBlur={onBlur} onInput={onInput} onKeyDown={onKeyDown} aria-labelledby="contact-form-title" className="min-w-0">
     <input type="hidden" name="_subject" defaultValue={defaultSubject} />
@@ -287,78 +297,78 @@ export function ContactForm() {
     <input type="hidden" name="_captcha" value="false" />
     <Suspense fallback={null}><LinkedTopic onTopic={onTopic} onVendor={onVendor} /></Suspense>
 
-    {/* The form sits open on the page: a heading, then each fieldset under its own rule. */}
+    {/* The form sits in the page's paper panel: a heading, then each fieldset under its own rule. */}
     <h2 id="contact-form-title" className="type-h2 text-foreground">Send an enquiry</h2>
     <p className="mt-3 type-ui text-copy">All fields are required unless marked optional.</p>
     {topic && !topicChanged && <p className="mt-2 type-ui text-foreground">About {topic}.</p>}
 
-    <div className="mt-8 space-y-10 sm:mt-12 sm:space-y-14">
+    <div className="mt-8 grid gap-10 sm:mt-10 sm:gap-12">
       <Group legend="Your details">
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7">
-          <div className="min-w-0 sm:col-span-2"><label className={fieldLabel}>Name<input required name="name" autoComplete="name" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="next" maxLength={120} className={input} {...check("name")} /></label>{error("name")}</div>
-          <div className="min-w-0"><label className={fieldLabel}>Email<input required type="email" name="email" autoComplete="email" inputMode="email" pattern={emailPattern} spellCheck={false} enterKeyHint="next" maxLength={254} className={input} {...check("email")} /></label>{error("email")}</div>
-          <div className="min-w-0"><label className={fieldLabel}>Organization<Optional /><input name="company" autoComplete="organization" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="next" maxLength={160} className={input} {...check("company")} /></label>{error("company")}</div>
+          <FormField label="Name" className={`${fieldClass} sm:col-span-2`}><Input required name="name" autoComplete="name" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="next" maxLength={120} className={input} {...check("name")} />{error("name")}</FormField>
+          <FormField label="Email" className={fieldClass}><Input required type="email" name="email" autoComplete="email" inputMode="email" pattern={emailPattern} spellCheck={false} enterKeyHint="next" maxLength={254} className={input} {...check("email")} />{error("email")}</FormField>
+          <FormField label={<>Organization<Optional /></>} className={fieldClass}><Input name="company" autoComplete="organization" autoCapitalize="words" autoCorrect="off" spellCheck={false} enterKeyHint="next" maxLength={160} className={input} {...check("company")} />{error("company")}</FormField>
           {/* The hint sits between the label and the box, as under Message. */}
-          <div className="min-w-0">
-            <label htmlFor="contact-phone" className={fieldLabel}>Phone<Optional /></label>
-            <p id={phoneHint} className="mt-1 type-caption text-muted-foreground">With the country code, such as +91 for India.</p>
-            <input id="contact-phone" type="tel" name="phone" autoComplete="tel" inputMode="tel" pattern={phonePattern} enterKeyHint="next" maxLength={30} className={input} {...check("phone", phoneHint)} />
+          <FormField label={<>Phone<Optional /></>} className={fieldClass}>
+            <p id={phoneHint} className={hintClass}>With the country code, such as +91 for India.</p>
+            <Input type="tel" name="phone" autoComplete="tel" inputMode="tel" pattern={phonePattern} enterKeyHint="next" maxLength={30} className={input} {...check("phone", phoneHint)} />
             {error("phone")}
-          </div>
+          </FormField>
         </div>
       </Group>
 
       <Group legend="Your requirement">
-        {/* The request type comes first: vendor documents need no training topic. Its change reaches onInput. */}
-        <div className="min-w-0"><label className={fieldLabel}>Type of request<Optional /><span className="relative block"><select name="request_type" defaultValue="" className={`${input} cursor-pointer appearance-none truncate pr-11`}><option value="">Choose one</option>{requestTypes.map((type) => <option key={type} value={type}>{type}</option>)}</select><ChevronIcon className="pointer-events-none absolute right-4 top-[calc(50%+5px)] size-3.5 -translate-y-1/2 text-foreground" /></span></label></div>
-        <div className="min-w-0">
-          <label htmlFor="contact-topic" className={fieldLabel}>Training topic{vendor && <Optional />}</label>
-          <p id={topicHint} className="mt-1 type-caption text-muted-foreground">One or more topics, for example ISO 9001 awareness and communication skills.</p>
-          <input id="contact-topic" required={!vendor} name="training_topic" list="topic-suggestions" autoCorrect="off" spellCheck={false} enterKeyHint="next" maxLength={160} className={`${input} [&::-webkit-calendar-picker-indicator]:hidden`} {...check("training_topic", topicHint)} />
+        {/* The request type comes first: vendor documents need no training topic. It stays the browser's own select
+            (the kit's NativeSelect), so a draft, ?type=vendor and the form post all read and set it as a plain field.
+            Its change reaches onInput. */}
+        <FormField label={<>Type of request<Optional /></>} className={fieldClass}><NativeSelect name="request_type" defaultValue="" className={`${boxed} h-13 truncate`}><option value="">Choose one</option>{requestTypes.map((type) => <option key={type} value={type}>{type}</option>)}</NativeSelect></FormField>
+        <FormField label={<>Training topic{vendor && <Optional />}</>} className={fieldClass}>
+          <p id={topicHint} className={hintClass}>One or more topics, for example ISO 9001 awareness and communication skills. Type your own, or pick from the suggestions below.</p>
+          <Input required={!vendor} name="training_topic" list="topic-suggestions" autoCorrect="off" spellCheck={false} enterKeyHint="next" maxLength={160} className={`${input} [&::-webkit-calendar-picker-indicator]:hidden`} {...check("training_topic", topicHint)} />
           {error("training_topic")}
           <datalist id="topic-suggestions">{topicSuggestions.map((title) => <option key={title} value={title} />)}</datalist>
-          {/* Hairline chips that wrap at every width, 44px tall on phones: a tap adds the topic to the field above. A chip
-              whose topic is already in the field is filled ink, with a check, and pressed. */}
-          <ul aria-label="Suggested topics" className="mt-3 flex flex-wrap gap-2">
+          {/* Square chips (the kit's ChipButton) that wrap at every width: a tap adds the topic to the field above. A
+              chip whose topic is already in the field is filled ink, with a check, and pressed. On phones the chips
+              are compact (13px text, 40px tall), so two or three share a row, and only "Not sure yet" and the areas
+              show (with any chip already added) until "More topics" is tapped; from sm every chip shows. */}
+          <ul id="topic-chips" aria-label="Suggested topics" className="mt-1 flex flex-wrap gap-1.5 sm:gap-2">
             {topicChips.map((chip, index) => {
               const added = topicValue.toLowerCase().includes(chip.toLowerCase());
-              return <li key={chip} className={index > programmeCount ? "max-sm:hidden" : undefined}><button type="button" data-chip aria-pressed={added} aria-label={`Add topic: ${chip}`} onClick={() => addTopic(chip)} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 type-label text-foreground transition-colors duration-200 hover:border-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background sm:min-h-9">{added && <span aria-hidden="true">✓</span>}{chip}</button></li>;
+              return <li key={chip} className={index < phoneChips || moreTopics || added ? undefined : "max-sm:hidden"}><ChipButton data-chip pressed={added} aria-label={`Add topic: ${chip}`} onClick={() => addTopic(chip)} className="aria-[pressed=false]:border-border-strong max-sm:gap-1.5 max-sm:px-2.5 max-sm:text-[0.8125rem]">{added && <span aria-hidden="true">✓</span>}{chip}</ChipButton></li>;
             })}
+            <li className="sm:hidden"><button type="button" aria-expanded={moreTopics} aria-controls="topic-chips" onClick={() => setMoreTopics((open) => !open)} className={`inline-flex h-10 items-center px-1.5 text-[0.8125rem] ${inlineLink}`}>{moreTopics ? "Fewer topics" : "More topics"}</button></li>
           </ul>
-        </div>
+        </FormField>
         {/* The hint sits between the label and the box, outside the label, so it is read as the description, not the name. */}
-        <div className="min-w-0">
-          <label htmlFor="contact-message" className={fieldLabel}>Message<Optional /></label>
-          <p id={messageHint} className="mt-1 type-caption text-muted-foreground">Who the training is for and the desired outcome.</p>
-          <textarea id="contact-message" name="message" rows={5} maxLength={5000} className={`${control} min-h-36 resize-y py-3`} {...check("message", messageHint)} />
+        <FormField label={<>Message<Optional /></>} className={fieldClass}>
+          <p id={messageHint} className={hintClass}>Who the training is for and the desired outcome.</p>
+          <Textarea name="message" rows={5} maxLength={5000} className={`${boxed} min-h-36`} {...check("message", messageHint)} />
           {error("message")}
-        </div>
+        </FormField>
       </Group>
 
       {/* The optional details stand open as the form's third group, on phones too, so nobody misses them. */}
       <Group legend="Optional details">
         {/* A text field with a number pattern: no native stepper, and no wheel or arrow key changes the count by accident. */}
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-7">
-          <div className="min-w-0"><label className={fieldLabel}>Number of participants<Optional /><input type="text" name="participants" inputMode="numeric" pattern="[1-9][0-9]{0,4}|100000" maxLength={6} autoComplete="off" enterKeyHint="next" className={input} {...check("participants")} /></label>{error("participants")}</div>
-          <div className="min-w-0">
-            <label htmlFor="contact-locations" className={fieldLabel}>Participant location(s)<Optional /></label>
-            <p id={locationsHint} className="mt-1 type-caption text-muted-foreground">For example Pune, or teams in India and UAE.</p>
-            <input id="contact-locations" name="locations" autoCorrect="off" enterKeyHint="next" maxLength={200} className={input} aria-describedby={locationsHint} />
-          </div>
-          <div className="min-w-0">
-            <label htmlFor="contact-timeframe" className={fieldLabel}>Preferred timeframe<Optional /></label>
-            <p id={timeframeHint} className="mt-1 type-caption text-muted-foreground">For example next quarter.</p>
-            <input id="contact-timeframe" name="timeframe" enterKeyHint="next" maxLength={120} className={input} aria-describedby={timeframeHint} />
-          </div>
+          <FormField label={<>Number of participants<Optional /></>} className={fieldClass}><Input type="text" name="participants" inputMode="numeric" pattern="[1-9][0-9]{0,4}|100000" maxLength={6} autoComplete="off" enterKeyHint="next" className={input} {...check("participants")} />{error("participants")}</FormField>
+          <FormField label={<>Participant location(s)<Optional /></>} className={fieldClass}>
+            <p id={locationsHint} className={hintClass}>For example Pune, or teams in India and UAE.</p>
+            <Input name="locations" autoCorrect="off" enterKeyHint="next" maxLength={200} className={input} aria-describedby={locationsHint} />
+          </FormField>
+          <FormField label={<>Preferred timeframe<Optional /></>} className={fieldClass}>
+            <p id={timeframeHint} className={hintClass}>For example next quarter.</p>
+            <Input name="timeframe" enterKeyHint="next" maxLength={120} className={input} aria-describedby={timeframeHint} />
+          </FormField>
         </div>
-        {/* Native radios in one open row, no tiles. Each label is a 44px-tall target. Checked is Nike's
-            ink radio: a black ring, a white gap and a black centre. */}
+        {/* Native radios drawn as the kit's (ui-check, ui-radio), in one open row, no tiles: a draft and the form post
+            read them as plain fields. Each label is a 44px-tall target. */}
         {[{ legend: "Preferred format", name: "format", options: formats }, { legend: "Certification exam needed?", name: "exam", options: examChoices }].map((group) => <fieldset key={group.name} className="min-w-0">
-          <legend className={fieldLabel}>{group.legend}<Optional /></legend>
-          <div className="mt-2 grid grid-cols-2 gap-x-6 sm:flex sm:flex-wrap sm:gap-x-8">
-            {group.options.map((option) => <label key={option} className="group/format inline-flex min-h-11 cursor-pointer items-center gap-3 type-ui text-foreground">
-              <input type="radio" name={group.name} value={option} className="size-5 shrink-0 cursor-pointer appearance-none rounded-full border border-input bg-surface transition-[background-color,border-color,box-shadow] duration-200 not-checked:group-hover/format:border-foreground checked:border-foreground checked:bg-foreground checked:shadow-[inset_0_0_0_3.5px_var(--surface)] forced-colors:appearance-auto" />
-              {option}
+          <legend className="ui-label text-[0.9375rem]">{group.legend}<Optional /></legend>
+          <div className="mt-1 grid grid-cols-2 gap-x-6 sm:flex sm:flex-wrap sm:gap-x-8">
+            {group.options.map((option) => <label key={option} className="ui-check min-h-11 gap-3 text-[0.9375rem] text-foreground">
+              <input type="radio" name={group.name} value={option} className="ui-radio forced-colors:appearance-auto" />
+              <span>{option}</span>
             </label>)}
           </div>
         </fieldset>)}

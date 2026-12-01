@@ -9,20 +9,20 @@ export type ButtonSize = "md" | "sm";
 // High Contrast) drop backgrounds and shadows, so there a 1.5px border, painted in the system's
 // ButtonText, outlines every pill. A label stays on one line from `sm`; below it a long label (or
 // enlarged text spacing) wraps inside the pill rather than widening the page. A press shrinks it a touch.
-const base = "group/button inline-flex items-center justify-center rounded-full text-center font-medium leading-[1.2] transition-[color,background-color,box-shadow,scale] duration-200 ease-out active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border-[1.5px] forced-colors:border-solid sm:whitespace-nowrap";
+const base = "group/button inline-flex items-center justify-center rounded-none text-center font-medium leading-[1.2] transition-[color,background-color,box-shadow,scale] duration-200 ease-out active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border-[1.5px] forced-colors:border-solid sm:whitespace-nowrap";
 // The secondary edge is an inset shadow rather than a border: it draws at exactly 1.5px in every
 // browser (Chrome rounds a 1.5px border down) and stays inside the box, so a secondary pill beside a
 // primary one has the same outer size.
-const secondaryEdge = "bg-background text-foreground shadow-[inset_0_0_0_1.5px_var(--border-strong)] hover:shadow-[inset_0_0_0_1.5px_var(--foreground)]";
+const secondaryEdge = "bg-surface text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] hover:shadow-[inset_0_0_0_1px_var(--foreground)]";
 const variants: Record<ButtonVariant, string> = {
   // Black pill, white text.
-  primary: "bg-foreground text-background hover:bg-copy",
+  primary: "bg-accent text-white hover:bg-accent-hover",
   // White pill with a 1.5px grey edge that turns ink on hover.
   secondary: secondaryEdge,
   // The same as `secondary` (the v5 name, kept for existing callers).
   outline: secondaryEdge,
   // White pill on the black night band.
-  light: "bg-background text-foreground hover:bg-border",
+  light: "bg-night-foreground text-night hover:bg-blush",
 };
 const sizes: Record<ButtonSize, string> = {
   // Below 360px a md pill tightens a little, so a long label still fits a 320px screen on one line.
