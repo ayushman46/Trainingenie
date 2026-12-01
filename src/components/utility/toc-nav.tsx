@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { listTitleClass } from "@/components/tg/fact-list";
 import { PlusIcon } from "@/components/tg/icons";
 
 const OFFSET = 160; // a section becomes current once its top is this close to the viewport top
 
 /**
- * A table of contents for long documents (the privacy policy). On desktop, an open list that follows
- * the reader on the same grey hairline track as the /what-we-do rail (StickyToc): the current section
- * is set in ink, its stretch of the track turns ink, and it carries aria-current="location" (the last
+ * A table of contents for long documents (the privacy policy, an article), under a mono label behind
+ * the site's red square. On desktop, an open list that follows the reader on a grey hairline track:
+ * the current section is set in ink, its stretch of the track turns bulb red, and it carries aria-current="location" (the last
  * section whose top is within 160px of the viewport top, or the final one once the page bottom is
  * reached; the scroll listener is throttled to one check per frame). Below lg, where the list would sit
  * above the text, it is folded into a native disclosure (titled with the label alone, and animated like
@@ -42,8 +41,8 @@ export function TocNav({ items, label = "Contents", className = "" }: { items: {
 
   return <nav aria-label={label} className={className}>
     <details className="disclosure group/toc border-b border-border lg:hidden">
-      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 type-ui font-medium text-foreground transition-colors hover:text-muted-foreground [&::-webkit-details-marker]:hidden">
-        {label}
+      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 type-mono text-foreground transition-colors hover:text-muted-foreground [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-2"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />{label}</span>
         <PlusIcon className="size-[18px] text-foreground transition-transform duration-(--motion-ui) group-open/toc:rotate-45" />
       </summary>
       <ol className="border-t border-border pb-2">
@@ -51,14 +50,14 @@ export function TocNav({ items, label = "Contents", className = "" }: { items: {
       </ol>
     </details>
     <div className="max-lg:hidden">
-      <p className={listTitleClass}>{label}</p>
+      <p className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />{label}</p>
       {/* The 1px track is the list's left border; each link's own 2px border sits over it (-ml-px) and turns
-          ink for the current section, as on the /what-we-do rail. */}
+          bulb red for the current section, whose label is set in ink. */}
       <ol className="mt-4 border-l border-border type-ui">
         {items.map((item) => {
           const current = active === item.id;
           return <li key={item.id}>
-            <a href={`#${item.id}`} aria-current={current ? "location" : undefined} className={`-ml-px flex border-l-2 py-1.5 pl-4 transition-colors focus-visible:rounded-none ${current ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
+            <a href={`#${item.id}`} aria-current={current ? "location" : undefined} className={`-ml-px flex border-l-2 py-1.5 pl-4 transition-colors focus-visible:rounded-none ${current ? "border-accent font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
               {item.label}
             </a>
           </li>;

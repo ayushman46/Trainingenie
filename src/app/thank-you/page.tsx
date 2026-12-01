@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { BULB_LIGHT, ParticleBulb } from "@/components/brand/particle-bulb";
 import { ButtonLink } from "@/components/tg/button";
 import { EnquiryEcho } from "@/components/utility/enquiry-echo";
-import { StatusLinks, StatusState } from "@/components/utility/status-state";
+import { LinkRows } from "@/components/tg/programme-list";
+import { StatusState } from "@/components/utility/status-state";
 import { CONTACT_INFO, FAQS, METHOD_STEPS } from "@/data";
 import { pageMetadata } from "@/lib/seo";
 
@@ -21,20 +22,23 @@ const links = [
 const inlineLink = "font-medium text-foreground underline decoration-1 underline-offset-4 transition-colors duration-200 hover:text-muted-foreground";
 const phone = CONTACT_INFO.phones[0];
 
-// The bulb "switches on" on the white page, with no panel: the dots assemble and the glass lights, as on the landing
+// The bulb "switches on" on the cream page, with no panel: the dots assemble and the glass lights, as on the landing
 // page. From lg it scales with the screen's height (320px wide on a 900px-tall screen, 272px from 840px down), so the
 // h1 and the pills stay in the first view.
 const bulb = <div className="w-[210px] sm:w-[250px] lg:w-[clamp(272px,calc((100svh_-_500px)*0.8),320px)]"><ParticleBulb palette={BULB_LIGHT} /></div>;
 
-// Under the pills, centred with the message above them: what was sent and where the reply goes (when this tab sent
-// it), and a direct line for anything the form left out. Then where to read on. Both pills are white, so nothing
-// pushes the visitor away from here.
+// Under the buttons: a paper panel with what was sent and where the reply goes (when this tab sent it), and a
+// direct line for anything the form left out. Then where to read on, under a mono label. Both buttons are paper,
+// so nothing pushes the visitor away from here.
 const after = <>
-  <div className="mx-auto mt-10 max-w-[44ch] text-center text-balance">
-    <EnquiryEcho className="mb-4" />
+  <div className="mt-10 border border-border bg-surface p-5 text-center text-balance sm:p-6">
+    <EnquiryEcho className="mb-3" />
     <p className="type-ui text-copy">Something to add? Email <a href={`mailto:${CONTACT_INFO.email}`} className={`${inlineLink} wrap-anywhere`}>{CONTACT_INFO.email}</a> or call <a href={`tel:${phone.replace(/\s/g, "")}`} className={`${inlineLink} whitespace-nowrap tabular-nums`}>{phone}</a>.</p>
   </div>
-  <StatusLinks title="While you wait" links={links} className="mt-16 sm:mt-20" />
+  <nav aria-labelledby="status-links" className="mt-14 sm:mt-16">
+    <h2 id="status-links" className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />While you wait</h2>
+    <LinkRows items={links} className="mt-4" />
+  </nav>
 </>;
 
 export default function Page() {

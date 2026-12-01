@@ -12,41 +12,47 @@
    ============================================================ */
 
 :root {
-  --background: #ffffff;          /* the page, the header and the footer */
-  --tint: #f5f5f5;                /* media backdrops (tiles, the hero panel) and the one grey band */
-  --surface: #ffffff;             /* menus, the search dialog, inputs */
-  --field: #f5f5f5;               /* the search pill and quiet fields */
-  --foreground: #111111;          /* ink: headings, key text, the primary pill (18.9 on white) */
-  --copy: #39393b;                /* body copy (11.6 on white): any sentence that can wrap to two or more
-                                     lines, and any description under a title */
-  --muted-foreground: #6b6b6d;    /* secondary text (5.3 on white, 4.9 on #f5f5f5), for one-line metadata
-                                     only: labels, counts, tags, captions and timestamps */
-  --border: #e5e5e5;              /* hairlines */
-  --border-strong: #cacacb;       /* strong rules, the secondary pill border */
-  --input: #8d8d8f;               /* form control borders (3.3 on white) */
-  --accent: #9e2a2b;              /* bulb red: the bulb, emblem accents and focus rings only */
+  /* The look is Supply UI's theme (set in the root layout): bulb red as the brand colour, warm greys,
+     a cream page and square corners. The site's own token names below read the kit's tokens, so the
+     kit's components and the site's own layouts are one system; the cream is tuned a step warmer and
+     deeper than the kit's stock "deep" page. */
+  --ui-grey-hue: 88;
+  --ui-tint: 0.02;
+  --ui-shade: 1.5;
+  --ui-font-sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ui-font-mono: var(--font-reddit-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --background: #ebe7dc;          /* the cream page */
+  --tint: #e2ddcf;                /* the deeper cream band and media backdrops */
+  --surface: #f7f4ec;             /* raised paper: cards, menus, the search dialog, inputs */
+  --field: #f7f4ec;               /* quiet fields */
+  --foreground: #1d1512;          /* warm ink (15.6 on the page) */
+  --copy: #3d3430;                /* body copy (10.3 on the page) */
+  --muted-foreground: #4d443e;    /* secondary one-line text (5.4 on the page, 4.9 on the deeper band) */
+  --border: #d3cdbd;              /* hairlines */
+  --border-strong: #b9b2a0;       /* strong rules, the secondary button border */
+  --input: #857c6f;               /* form control borders (3.4 on the page) */
+  --accent: #9e2a2b;              /* bulb red: primary buttons, the bulb, active marks, focus rings */
   --accent-hover: #7e1f21;
-  --accent-tint: #f5f5f5;         /* the current row in menus and search (neutral now) */
-  --blush: #e5e5e5;               /* light pill hover on the night band (neutral now) */
-  --danger: #b42318;              /* form errors */
-  --night: #111111;               /* the one dark band */
-  --night-raised: #1f1f21;
-  --night-foreground: #ffffff;
-  --night-muted: #a8a8aa;         /* 8.2 on #111 */
-  --night-accent: #ffffff;        /* focus ring and link hover on the night band */
-  --night-dot: #a8a8aa;           /* list numbers on the night band */
-  --night-border: #39393b;
+  --accent-tint: #e2ddcf;         /* the current row in menus and search */
+  --blush: #f1dcd6;               /* light button hover on the night band */
+  --danger: #a3261d;              /* form errors */
+  --night: #2a1614;               /* the dark band: a deep maroon brown */
+  --night-raised: #3a211e;
+  --night-foreground: #f4efe4;
+  --night-muted: #d0bdb4;         /* 7.6 on the night band */
+  --night-accent: #f4efe4;        /* focus ring and link hover on the night band */
+  --night-dot: #d0bdb4;
+  --night-border: #553532;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* Motion durations: UI state changes (disclosures, the plus turning), entrances, exits, and the
-     scroll reveal and hero rise. */
   --motion-ui: 240ms;
   --motion-in: 300ms;
   --motion-out: 200ms;
   --motion-reveal: 450ms;
   /* The site is designed light only: no dark form controls or scrollbars from the system theme. */
   color-scheme: only light;
-  /* The focus ring's corner on links and buttons without a radius of their own. */
-  --radius-focus: 4px;
+  /* Square corners, as the theme sets them. */
+  --radius-focus: 0px;
 }
 
 /* Motion: a bare `transition-*` utility runs 200ms on this curve; ease-out is the site's soft curve. */
@@ -65,6 +71,7 @@
   --color-foreground: var(--foreground);
   --color-copy: var(--copy);
   --color-muted-foreground: var(--muted-foreground);
+  --color-taupe: #6b5c54;          /* the quiet word of a two-tone display line; large text only (3.5 on the page) */
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
@@ -82,8 +89,9 @@
   --color-night-border: var(--night-border);
   --color-ring: var(--accent);
 
-  --font-sans: var(--font-geist), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-geist), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-reddit-mono), ui-monospace, "SF Mono", Menlo, monospace;
   /* Archivo is loaded on the landing page only (brand/slogan-font.ts sets --font-archivo on the hero),
      so the var() carries its own condensed fallback for anywhere it is unset. */
   --font-condensed: var(--font-archivo, "Arial Narrow"), "Arial Narrow", "Roboto Condensed", "Bahnschrift", "sans-serif-condensed", "Helvetica Neue", sans-serif;
@@ -95,8 +103,8 @@
      lg:ml-col-4. */
   --spacing-col-4: calc(25% + 0.625rem);
 
-  --radius-control: 8px;
-  --radius-menu: 12px;
+  --radius-control: 0px;
+  --radius-menu: 0px;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -106,17 +114,18 @@
    Archivo condensed (type-slogan) only for a 2-6 word campaign slogan: the landing hero.
    ============================================================ */
 
-/* The campaign slogan, set like Nike's condensed headlines: heavy, condensed, uppercase, tight. */
+/* The campaign slogan: the site grotesque at regular weight, sentence case, set very tight, with one
+   word in taupe (text-taupe). */
 /* The font stack is written out (not var(--font-condensed)) so that --font-archivo resolves on the
    element itself: it is set on the landing hero only, not on :root. */
-@utility type-slogan { font-family: var(--font-archivo, "Arial Narrow"), "Arial Narrow", "Roboto Condensed", "Bahnschrift", "sans-serif-condensed", "Helvetica Neue", sans-serif; font-weight: 800; font-stretch: 62%; font-size: clamp(3.5rem, 2rem + 7vw, 7rem); line-height: .9; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
+@utility type-slogan { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.375rem, 1.1rem + 5.6vw, 5.75rem); line-height: .98; letter-spacing: -0.028em; text-wrap: balance; }
 
 /* Display sizes, set like Helvetica Now Display: medium weight, tight tracking, sentence case.
    The fluid sizes run from a 390px phone to a 1440px desktop and land on whole pixels at both ends:
    display 36→60 (64 from 1536px), closing 30→48, h2 28→40, row and pull 22→28, h3 and title 20→24. */
-@utility type-display  { font-family: var(--font-display); font-weight: 500; font-size: clamp(2.25rem, 1.693rem + 2.286vw, 3.75rem); line-height: 1.02; letter-spacing: -0.032em; text-wrap: balance; @media (width >= 96rem) { font-size: 4rem; } }
-@utility type-closing  { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.875rem, 1.457rem + 1.714vw, 3rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
-@utility type-h2       { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.75rem, 1.471rem + 1.143vw, 2.5rem); line-height: 1.08; letter-spacing: -0.028em; text-wrap: balance; }
+@utility type-display { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.375rem, 1.7rem + 2.8vw, 4.25rem); line-height: 1.02; letter-spacing: -0.024em; text-wrap: balance; }
+@utility type-closing { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 1.45rem + 2.3vw, 3.5rem); line-height: 1.05; letter-spacing: -0.024em; text-wrap: balance; }
+@utility type-h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.875rem, 1.42rem + 1.9vw, 3rem); line-height: 1.08; letter-spacing: -0.022em; text-wrap: balance; }
 /* Row titles and small section titles: one size with type-h3. */
 @utility type-title    { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.25rem, 1.157rem + 0.381vw, 1.5rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 @utility type-row      { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.375rem, 1.236rem + 0.571vw, 1.75rem); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
@@ -137,10 +146,22 @@
 @utility type-label    { font-size: 0.875rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; text-wrap: pretty; }
 @utility type-caption  { font-size: 0.875rem; font-weight: 400; line-height: 1.45; text-wrap: pretty; }
 /* The 13px legal and CIN lines. */
-@utility type-fine     { font-size: 0.8125rem; line-height: 1.55; }
+/* Mono capitals: labels, small meta, numbers in the dark cards. */
+@utility type-mono     { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500; line-height: 1.4; letter-spacing: 0.045em; text-transform: uppercase; }
+/* The landing statement: large, light, two-tone. */
+@utility type-statement { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.75rem, 1.1rem + 2.6vw, 3.5rem); line-height: 1.1; letter-spacing: -0.026em; text-wrap: balance; }
+@utility type-figure { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.5rem, 1.9rem + 2.4vw, 3.75rem); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+@utility type-fine     { font-size: 0.875rem; line-height: 1.55; }
 
 /* Firefox has no text-wrap: pretty: the short leads and labels balance instead, so none ends on one
    word. Body copy (type-ui, type-caption) keeps plain wrapping there: balancing a paragraph narrows it. */
+/* Small capitals never take the lighter greys: on the page they are body-copy dark, on the night
+   band nearly the foreground. (Reviewers found grey mono labels hard to read at their size.) */
+@layer utilities {
+  .type-mono.text-muted-foreground { color: var(--copy); }
+  .type-mono.text-night-muted { color: color-mix(in oklab, var(--night-foreground) 88%, var(--night)); }
+}
+
 @layer utilities {
   @supports not (text-wrap: pretty) {
     .type-hero, .type-lead, .type-label { text-wrap: balance; }
@@ -639,3 +660,53 @@ html.reveal-ready [data-reveal]:not(.is-visible) {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   Halftone: a field of dots in the current colour, fading along one edge. The print texture behind
+   the dark programme panels and the area panels.
+   ============================================================ */
+.halftone {
+  background-image: radial-gradient(circle at center, currentColor 0 1.15px, transparent 1.5px);
+  background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(var(--halftone-angle, 200deg), #000 0%, transparent 78%);
+  mask-image: linear-gradient(var(--halftone-angle, 200deg), #000 0%, transparent 78%);
+}
+/* The circuit lines behind the landing hero draw themselves in once. */
+@media (prefers-reduced-motion: no-preference) {
+  .circuit-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: circuit-draw 1.6s var(--ease-out-soft) forwards; animation-delay: var(--line-delay, 0ms); }
+  .circuit-node { opacity: 0; animation: circuit-node 400ms var(--ease-out-soft) forwards; animation-delay: var(--node-delay, 900ms); }
+}
+@keyframes circuit-draw { to { stroke-dashoffset: 0; } }
+@keyframes circuit-node { to { opacity: 1; } }
+/* Supply UI's tabs, set as the site's boxed bar: a maroon rail with the chosen tab as a paper tile. */
+.area-tabs .ui-tabs-list { gap: 0; padding: 4px; background: var(--accent); border: 0; }
+/* Phones: the four tabs as a 2 x 2 block, so none is hidden off the edge. */
+@media (width < 40rem) { .area-tabs .ui-tabs-list { display: grid; grid-template-columns: 1fr 1fr; } .area-tabs .ui-tab { justify-content: center; padding: 0 8px; } }
+.area-tabs .ui-tabs-list::after, .area-tabs .ui-tabs-list::before { display: none; }
+.area-tabs .ui-tab { flex: 1 0 auto; min-height: 44px; padding: 0 20px; color: rgb(255 255 255 / 0.86); font-size: 0.9375rem; font-weight: 500; border-radius: 0; }
+.area-tabs .ui-tab:hover { color: #fff; }
+.area-tabs .ui-tab::after { display: none; }
+.area-tabs .ui-tab:is([aria-selected="true"], [data-selected]) { background: var(--surface); color: var(--foreground); }
+
+/* The landing page's question list: open rows on the page itself (no white box), ruled, with a
+   question large enough to read as a row title. The kit's own frame and fill are removed. */
+@layer components {
+  .landing-faq.ui-accordion { background: transparent; border: 0; border-top: 1px solid var(--border-strong); box-shadow: none; }
+  .landing-faq .ui-accordion-item { border-bottom: 1px solid var(--border); }
+  .landing-faq .ui-accordion-item + .ui-accordion-item { border-top: 0; }
+  .landing-faq .ui-accordion-trigger { padding: 1.25rem 0; font-size: 1.1875rem; font-weight: 500; letter-spacing: -0.02em; color: var(--foreground); background: transparent; }
+  .landing-faq .ui-accordion-trigger:hover { color: var(--accent); background: transparent; }
+  .landing-faq .ui-accordion-content { padding: 0 0 1.5rem; }
+}
+
+
+/* Depth, used sparingly. The landing hero sits on a fine dot grid that fades out from its centre,
+   with a faint warm light behind the bulb; the dark bands carry a soft red light from their top
+   edge, so they read as lit surfaces rather than flat fills. All decorative. */
+@layer components {
+  .hero-grid { position: absolute; inset: 0; z-index: -20; pointer-events: none; background-image: radial-gradient(color-mix(in oklab, var(--border-strong) 70%, transparent) 1px, transparent 1.2px); background-size: 22px 22px; mask-image: radial-gradient(70% 62% at 50% 38%, #000 0%, transparent 78%); }
+  .bulb-light { position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgb(158 42 43 / 0.13), rgb(158 42 43 / 0.05) 45%, transparent 72%); }
+  section.bg-night { background-image: radial-gradient(90% 70% at 50% -10%, rgb(158 42 43 / 0.24), transparent 68%), radial-gradient(60% 50% at 100% 100%, rgb(158 42 43 / 0.10), transparent 70%); }
+  @media print { .hero-grid, .bulb-light { display: none; } section.bg-night { background-image: none; } }
+}
+::selection { background: color-mix(in oklab, var(--accent) 22%, transparent); }

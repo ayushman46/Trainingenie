@@ -1,0 +1,5 @@
+/* The cascade order of the site's CSS layers, declared before any stylesheet loads. Tailwind's reset
+   (base) comes first, then Supply UI's components, then Tailwind's components and utilities, so the
+   kit's own paddings and borders survive the reset and a utility class can still adjust a kit
+   component. Rules outside any layer (globals.css) win over all of them. */
+@layer theme, base, ui-sdk, supply-ui, components, utilities;

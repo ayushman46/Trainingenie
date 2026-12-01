@@ -5,8 +5,8 @@ import { MediaTile } from "./media-tile";
 import { TileCells } from "./programme-rows";
 
 /**
- * Every focused programme page as a wall of Nike media tiles, in catalogue order (grouped by training
- * area): each programme's emblem on a square grey panel, with its title and its area's short name
+ * Every focused programme page as a wall of media tiles, in catalogue order (grouped by training
+ * area): each programme's emblem on a square maroon halftone panel, with its title and its area's short name
  * under it, one link per tile. It is the catalogue's single listing of the programmes. Four across
  * from `lg` and three on tablets. `extra` (the customized tile) is not a programme, so it sits outside
  * the list but in the same grid, as one more tile: the eighth of two rows of four from `lg`, beside the

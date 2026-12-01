@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Disclosure } from "@/components/kit/disclosure";
 import { isPlainHref } from "./button";
-import { listTitleClass } from "./fact-list";
 import { ArrowIcon } from "./icons";
 
 export type IndexRow = { href: string; label: string; count?: number; unit?: string; sub?: string; arrow?: "right" | "down" };
@@ -24,7 +23,7 @@ function IndexRowLink({ row, rule }: { row: IndexRow; rule: "top" | "bottom" }) 
       {row.sub && <span className="mt-0.5 block type-caption text-muted-foreground">{row.sub}</span>}
     </span>
     {row.count !== undefined
-      ? <span className="shrink-0 text-[0.875rem] tabular-nums text-muted-foreground">{countLabel(row.count, row.unit)}</span>
+      ? <span className="shrink-0 type-mono tabular-nums text-muted-foreground">{countLabel(row.count, row.unit)}</span>
       : <ArrowIcon direction={direction} className={`size-4 translate-y-[3px] text-muted-foreground transition-[color,translate] duration-200 group-hover/index:text-foreground group-focus-visible/index:text-foreground ${direction === "down" ? "group-hover/index:translate-y-[6px] group-focus-visible/index:translate-y-[6px]" : "group-hover/index:translate-x-[3px] group-focus-visible/index:translate-x-[3px]"}`} />}
   </>;
   return isPlainHref(row.href) ? <a href={row.href} className={className}>{content}</a> : <Link href={row.href} className={className}>{content}</Link>;
@@ -43,9 +42,9 @@ function IndexRowLink({ row, rule }: { row: IndexRow; rule: "top" | "bottom" }) 
  */
 export function IndexList({ title, id, sections, collapsible = false, className = "" }: { title: string; id: string; sections: IndexSection[]; collapsible?: boolean | "always"; className?: string }) {
   const open = <>
-    <p id={id} className={listTitleClass}>{title}</p>
+    <p id={id} className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />{title}</p>
     {sections.map((section, sectionIndex) => <div key={section.heading ?? sectionIndex}>
-      {section.heading && <p className={`mt-8 ${listTitleClass}`}>{section.heading}</p>}
+      {section.heading && <p className="mt-8 type-mono text-muted-foreground">{section.heading}</p>}
       <ul className="mt-3 border-t border-border">
         {section.rows.map((row) => <li key={row.href + row.label}><IndexRowLink row={row} rule="bottom" /></li>)}
       </ul>
@@ -55,7 +54,7 @@ export function IndexList({ title, id, sections, collapsible = false, className 
     {/* With no open copy of the index (`always`), the summary's title names the nav. */}
     {collapsible && <Disclosure title={<span id={collapsible === "always" ? id : undefined}>{title}</span>} className={collapsible === "always" ? "" : "lg:hidden"}>
       {sections.map((section, sectionIndex) => <div key={section.heading ?? sectionIndex}>
-        {section.heading && <p className="border-t border-border pb-1 pt-4 type-label text-muted-foreground">{section.heading}</p>}
+        {section.heading && <p className="border-t border-border pb-1 pt-4 type-mono text-muted-foreground">{section.heading}</p>}
         <ul>{section.rows.map((row) => <li key={row.href + row.label}><IndexRowLink row={row} rule="top" /></li>)}</ul>
       </div>)}
     </Disclosure>}

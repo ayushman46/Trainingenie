@@ -4,7 +4,7 @@ import { UI_LABELS } from "@/data/site-copy";
 import { MediaTile, MediaTileGrid } from "./media-tile";
 
 /**
- * The four training areas as Nike-style media tiles (What we do, "Kinds of training"): each a grey
+ * The four training areas as media tiles (What we do, "Kinds of training"): each a bulb-red halftone
  * panel with the area's dot-matrix emblem, then the area name, "15 topics", the area's intro and the
  * "Includes …" line (the label grey, the topics it names in body grey, as they wrap). The panels are 4:3 in the 2-up grid (square ones grow to 443px there and dwarf
  * the landing's and the catalogue's tile rows) and square on phones. Two columns at every width, as
@@ -23,6 +23,7 @@ export function AreaTiles({ areas = AREAS, headingLevel = 3, className = "" }: {
         href={area.href}
         emblem={EMBLEM_BY_PATH[area.href]}
         aspect="landscape"
+        tone="red"
         headingLevel={headingLevel}
         title={area.title}
         subtitle={`${area.topics} topics`}

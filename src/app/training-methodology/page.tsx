@@ -8,13 +8,13 @@ import { IndexList } from "@/components/tg/index-list";
 import { Label } from "@/components/tg/label";
 import { MethodSteps, phaseId, stepRange } from "@/components/tg/method-steps";
 import { PageHero } from "@/components/tg/page-hero";
-import { Point } from "@/components/tg/point";
 import { ProgrammeList } from "@/components/tg/programme-list";
 import { Section } from "@/components/tg/section";
 import { HEAD, SectionHead } from "@/components/tg/section-head";
+import { StatRow } from "@/components/tg/stat-row";
 import { TextLink } from "@/components/tg/text-link";
 import { COURSES, METHOD_CONSTANTS, METHOD_STEPS } from "@/data";
-import { UI_LABELS } from "@/data/site-copy";
+import { DELIVERY_FORMATS, UI_LABELS } from "@/data/site-copy";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("Corporate Training Methodology", "Understand TraininGenie's requirements-driven approach to customized corporate training and practical learning.", "/training-methodology");
@@ -65,47 +65,54 @@ export default function Page() {
   return <>
     <PageHero crumbs={[{ label: "Training Methodology" }]} label="How we work" title="Training Methodology" lead="TraininGenie works backward from the client problem and desired outcome to formulate a training solution that fits the actual requirement." meta={meta} aside={glance} />
 
-    {/* The six steps, as three chapters: Understand, Shape, Deliver. The heading breaks after its first
-        sentence, as on the landing page, instead of where text balancing would put it. */}
-    <Section id="method" divider labelledBy="method-heading">
-      <SectionHead id="method-heading" label={`The method, in ${METHOD_STEPS.length} steps`} title={<><span className="block lg:whitespace-nowrap">Start with the requirement.</span> <span className="block lg:whitespace-nowrap">Work backward from the outcome.</span></>} intro="The approach begins by understanding the client problem and the desired outcome. That context shapes the learning experience, the activities, and the practical application." />
-      <div className="mt-12 lg:mt-16 lg:pl-col-4">
-        <MethodSteps />
-        <DeliveryLine className="mt-14" />
+    {/* The method, opened by the page's dark statement band: the heading as a two-tone statement (it
+        breaks after its first sentence, as on the landing page), the intro, and three facts counted
+        from the method's own data. */}
+    <Section id="method" tone="night" labelledBy="method-heading" className="!py-16 lg:!py-24">
+      <div data-reveal className="flex flex-col items-center text-center">
+        <Label boxed>{`The method, in ${METHOD_STEPS.length} steps`}</Label>
+        <h2 id="method-heading" className="mt-8 type-statement text-night-foreground"><span className="block">Start with the requirement.</span> <span className="block text-night-muted">Work backward from the outcome.</span></h2>
+        <p className="mt-8 max-w-measure type-lead text-night-muted">The approach begins by understanding the client problem and the desired outcome. That context shapes the learning experience, the activities, and the practical application.</p>
       </div>
+      <StatRow tone="night" className="mt-10 border-t border-night-border lg:mt-14" items={[{ value: PHASES.length, label: "Phases" }, { value: METHOD_STEPS.length, label: "Steps, from requirement to review" }, { value: DELIVERY_FORMATS.length, label: "Delivery formats" }]} />
+    </Section>
 
-      {/* How learning is reviewed: the heading in columns 1–3, as the page's other sub-blocks, and one ruled
-          line from column 4 in the landing's words, naming the two steps above that measure it (no repeat
-          of their text). From lg the heading shares the line's baseline, so the two read as one row. */}
-      <section id="review" aria-labelledby="review-heading" className="mt-16 grid gap-y-5 lg:mt-20 lg:grid-cols-12 lg:items-baseline lg:gap-x-10">
-        <div data-reveal className="lg:col-span-3">
+    {/* The six steps as one numbered, ruled sequence in three phases: Understand, Shape, Deliver. */}
+    <Section id="steps" ariaLabel={`The ${METHOD_STEPS.length} steps`}>
+      <MethodSteps />
+      <DeliveryLine className="mt-10" />
+
+      {/* How learning is reviewed: one ruled paper row in the landing's words, naming the two steps
+          above that measure it (no repeat of their text). */}
+      <section id="review" aria-labelledby="review-heading" className="mt-12 grid scroll-mt-28 border border-border bg-surface lg:mt-16 lg:grid-cols-12">
+        <div data-reveal className="p-5 max-lg:pb-0 md:p-7 lg:col-span-4">
           <h3 id="review-heading" className="type-h3 text-foreground">How learning is reviewed</h3>
         </div>
-        <div className="border-t border-border pt-6 lg:col-span-9">
-          <p className="type-ui text-copy"><span className="font-medium text-foreground">Before and after:</span> {UI_LABELS.reviewedValue} (steps 2 and 6).</p>
+        <div className="p-5 md:p-7 lg:col-span-8 lg:border-l lg:border-border">
+          <p className="type-mono text-accent">Before and after</p>
+          <p className="mt-2 type-body text-copy">{UI_LABELS.reviewedValue} (steps 2 and 6).</p>
         </div>
       </section>
     </Section>
 
-    {/* What is fixed and what is shaped: the page's one grey band. The split head, as every other section
-        here, so the three h2s share column 4; under it two open columns, each with what its parts mean,
-        then the way on to the catalogue. */}
+    {/* What is fixed and what is shaped, on the deeper cream band: two ruled paper cells, each with
+        what its parts mean as a description list, then the way on to the catalogue. */}
     <Section id="every-engagement" tone="tint" labelledBy="every-engagement-heading">
       <SectionHead id="every-engagement-heading" label="Every engagement" title="Consistent in approach, shaped in the detail." />
-      <div className={`${HEAD.body} grid lg:grid-cols-12 lg:gap-x-10`}>
-        <div className="grid gap-12 md:grid-cols-2 md:gap-x-10 lg:col-span-9 lg:col-start-4">
-          {contrast.map((side) => <Point key={side.title} title={side.title}>
-            <p>{side.text}</p>
-            <dl className="mt-6 border-t border-border">
-              {side.parts.map(([term, detail]) => <div key={term} className="border-b border-border py-4">
-                <dt className="type-ui font-medium text-foreground">{term}</dt>
-                <dd className="mt-0.5 type-ui text-muted-foreground">{detail}</dd>
-              </div>)}
-            </dl>
-          </Point>)}
-        </div>
+      <div className={`${HEAD.body} grid border-l border-t border-border md:grid-cols-2`}>
+        {contrast.map((side, index) => <div key={side.title} className="border-b border-r border-border bg-surface p-5 md:p-7">
+          <p aria-hidden="true" className="type-mono tabular-nums text-accent">0{index + 1}</p>
+          <h3 className="mt-4 type-h3 text-foreground">{side.title}</h3>
+          <p className="mt-2.5 max-w-measure type-small text-copy">{side.text}</p>
+          <dl className="mt-6 border-t border-border">
+            {side.parts.map(([term, detail]) => <div key={term} className="border-b border-border py-4 last:border-b-0 last:pb-0">
+              <dt className="type-mono text-muted-foreground">{term}</dt>
+              <dd className="mt-1.5 type-ui text-copy">{detail}</dd>
+            </div>)}
+          </dl>
+        </div>)}
       </div>
-      <div className={`${HEAD.action} lg:pl-col-4`}><TextLink href="/corporate-training-services">All training topics</TextLink></div>
+      <div className={HEAD.action}><TextLink href="/corporate-training-services" arrow="right">All training topics</TextLink></div>
     </Section>
 
     {/* The same method behind each training area and each focused programme. */}

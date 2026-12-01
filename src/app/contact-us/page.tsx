@@ -20,10 +20,11 @@ export const metadata: Metadata = pageMetadata("Contact TraininGenie | Corporate
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 const crumbs = [{ label: "Contact" }];
-// The h1 sets its own breaks, the same in every browser: "Discuss your / training requirements" up to lg, and a
-// three-line stack beside the lead from lg. The display size is 36px on every phone; under 375px wide (a 360px
-// Android screen) "training requirements" no longer fits one line, so it steps down to 34px.
-const title = <><span className="block">Discuss your</span> <span className="lg:block">training</span> requirements</>;
+// The h1 sets its own break, the same in every browser: "Discuss your / training requirements" at every width, so
+// from lg its second line reaches towards the lead beside it and no wide gap opens between the two. The display
+// size is 36px on every phone; under 375px wide (a 360px Android screen) "training requirements" no longer fits one
+// line, so it steps down to 34px.
+const title = <><span className="block">Discuss your</span> training requirements</>;
 const h1Fit = "max-[374px]:text-[2.125rem]";
 const linkedIn = [["TraininGenie on LinkedIn", CONTACT_INFO.companyLinkedIn], ["Founder on LinkedIn", CONTACT_INFO.directorLinkedIn]];
 // The questions people most often have before sending an enquiry, in this order (the order /faqs opens with), then
@@ -41,17 +42,20 @@ const nextSteps = [
 ];
 
 /**
- * What happens after an enquiry: plain hairline rows, without numbering or markers, in the same list language as
- * the direct contact rows, under a title at the h3 size of "Direct contact". It closes the column beside the form
- * (after it, below lg), so the next steps are read at the point of sending.
+ * What happens after an enquiry: three ruled rows, each behind its mono number, under a title at the h3 size of
+ * "Direct contact". It closes the column beside the form (after it, below lg), so the next steps are read at the
+ * point of sending.
  */
 function WhatHappensNext({ className }: { className: string }) {
   return <div className={className}>
     <h2 id="what-happens-next" className="type-h3 text-foreground">What happens next</h2>
     <ol className="mt-6 border-t border-border">
-      {nextSteps.map(([title, text]) => <li key={title} className="border-b border-border py-5">
-        <h3 className="type-ui font-medium text-foreground">{title}</h3>
-        <p className="mt-1 type-ui text-copy">{text}</p>
+      {nextSteps.map(([title, text], index) => <li key={title} className="flex gap-4 border-b border-border py-5">
+        <span aria-hidden="true" className="w-6 shrink-0 pt-[0.2em] type-mono tabular-nums text-muted-foreground">0{index + 1}</span>
+        <div className="min-w-0">
+          <h3 className="type-ui font-medium text-foreground">{title}</h3>
+          <p className="mt-1 type-ui text-copy">{text}</p>
+        </div>
       </li>)}
     </ol>
     <div className="mt-9"><TextLink href="/training-methodology">See how we work</TextLink></div>
@@ -67,37 +71,40 @@ const quickContact = <div className="mt-8 flex gap-3 lg:hidden">
   <ButtonLink href={tel(CONTACT_INFO.phones[0])} variant="secondary" arrow={false} className="flex-1 sm:min-w-36 sm:flex-none"><span className="flex flex-col items-center leading-tight sm:block">Call<span className="tabular-nums max-sm:type-caption max-sm:font-normal"><span className="max-sm:hidden"> </span>{CONTACT_INFO.phones[0]}</span></span></ButtonLink>
 </div>;
 
-/** One row of the direct contact list: the label, then the detail, under a hairline. No icons: the label says what it is. */
+/** One row of the fact card: the mono label, then the detail, under a hairline. No icons: the label says what it is. */
 function Row({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="min-w-0 border-t border-border py-5">
-    <dt className="type-label text-muted-foreground">{title}</dt>
+  return <div className="min-w-0 border-t border-night-border py-5">
+    <dt className="type-mono text-night-muted">{title}</dt>
     <dd className="mt-2">{children}</dd>
   </div>;
 }
+
+// The Copy word on the maroon card: the card's grey at rest, its paper colour on hover and once copied.
+const copyOnNight = "!text-night-muted !decoration-night-muted/60 hover:!text-night-foreground hover:!decoration-night-foreground";
 
 /** A contact detail with its copy button. The button's space is reserved in the server HTML, so nothing moves when it appears. */
 function Copyable({ children, value, what, target }: { children: ReactNode; value: string; what: string; target: string }) {
   return <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4">
     {children}
-    <span className="flex min-h-11 min-w-16 shrink-0 items-center justify-end"><ClientOnly><CopyButton value={value} what={what} target={target} /></ClientOnly></span>
+    <span className="flex min-h-11 shrink-0 items-center justify-end sm:min-w-16"><ClientOnly><CopyButton value={value} what={what} target={target} className={copyOnNight} /></ClientOnly></span>
   </div>;
 }
 
-// 15px, like the rest of the aside, so the block keeps to the heading, one text size, the labels and the legal line.
-// Ink at rest; on hover the detail underlines and turns grey, like every other link on the site.
-const detail = "inline-flex min-h-11 items-center type-ui font-medium text-foreground decoration-1 underline-offset-4 transition-colors duration-200 hover:text-muted-foreground hover:underline";
+// The card's details: paper-coloured on the maroon, at the h3 size for the email and phones, so they read as the
+// card's figures. On hover the detail underlines.
+const detail = "inline-flex min-h-11 items-center text-[1.0625rem] font-medium text-night-foreground decoration-1 underline-offset-4 transition-colors duration-200 hover:underline";
 
 export default function Page() {
   return <>
     {/* A short hero, so the form starts on the first screen: PageHero's compact opening, with the h1 and the lead set
-        side by side from lg: the title's three lines on the left, the lead ending level with them on the right, over
+        side by side from lg: the title's two lines on the left, the lead ending level with them on the right, over
         the direct contact column (from xl, exactly its width), so the hero spans the row and the form rises to meet it. On phones, where every line pushes the form down, the
         delivery line stays out of the hero; the Location row and the onsite answer below say the same. */}
     <header className="bg-background">
       <Container className="pb-8 pt-8 sm:pt-10 md:pb-12 lg:pb-16 lg:pt-12">
         <Breadcrumbs items={crumbs} />
         <div className="mt-8 grid gap-y-7 lg:mt-12 lg:grid-cols-12 lg:items-end lg:gap-x-10">
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-7">
             <Label>Contact</Label>
             <h1 className={`mt-5 type-display text-foreground ${h1Fit}`}>{title}</h1>
           </div>
@@ -111,19 +118,19 @@ export default function Page() {
       {breadcrumbJsonLd(crumbs)}
     </header>
 
-    {/* The form comes first, with the direct details, the client proof and what happens next beside it on desktop,
-        and after it below lg. */}
+    {/* The form comes first, in a paper panel, with the deep maroon fact card of direct details, the client proof
+        and what happens next beside it on desktop, and after it below lg. */}
     <Section divider size="none" className="pb-12 pt-8 md:pb-28 md:pt-10 lg:pb-32">
-      <div className="grid gap-y-16 md:gap-y-20 lg:grid-cols-12 lg:gap-x-10">
-        <div id="enquiry" className="min-w-0 lg:col-span-7">
+      <div className="grid gap-y-12 md:gap-y-16 lg:grid-cols-12 lg:items-start lg:gap-x-10">
+        <div id="enquiry" className="min-w-0 border border-border bg-surface p-5 sm:p-8 lg:col-span-7 lg:p-10">
           <ContactForm />
         </div>
 
-        <aside aria-label="Other ways to reach TraininGenie" className="min-w-0 lg:col-span-4 lg:col-start-9">
-          <div>
-            <h2 id="direct-contact" className="type-h3 text-foreground">Direct contact</h2>
-            <p className="mt-3 type-ui text-muted-foreground">Prefer to write or call? Reach us directly.</p>
-            <dl className="mt-8 border-b border-border">
+        <aside aria-label="Other ways to reach TraininGenie" className="min-w-0 lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4 xl:col-start-9">
+          <div className="bg-night p-5 text-night-foreground sm:p-8">
+            <h2 id="direct-contact" className="flex items-center gap-2.5 type-h3 text-night-foreground"><span aria-hidden="true" className="size-2 shrink-0 bg-accent" />Direct contact</h2>
+            <p className="mt-3 type-ui text-night-muted">Prefer to write or call? Reach us directly.</p>
+            <dl className="mt-7">
               <Row title="Email">
                 <Copyable value={CONTACT_INFO.email} what="email address" target="contact-email"><a id="contact-email" href={`mailto:${CONTACT_INFO.email}`} className={`${detail} break-all`}>{CONTACT_INFO.email}</a></Copyable>
               </Row>
@@ -131,13 +138,13 @@ export default function Page() {
                 <ul>{CONTACT_INFO.phones.map((phone, index) => <li key={phone}><Copyable value={phone} what={`phone number ${phone}`} target={`contact-phone-${index + 1}`}><a id={`contact-phone-${index + 1}`} href={tel(phone)} className={`${detail} whitespace-nowrap tabular-nums`}>{phone}</a></Copyable></li>)}</ul>
               </Row>
               <Row title="LinkedIn">
-                <ul className="flex min-h-11 flex-wrap items-center gap-x-8 gap-y-5">{linkedIn.map(([label, href]) => <li key={href}><TextLink href={href} external>{label}</TextLink></li>)}</ul>
+                <ul className="flex min-h-11 flex-wrap items-center gap-x-8 gap-y-5">{linkedIn.map(([label, href]) => <li key={href}><TextLink href={href} external tone="night">{label}</TextLink></li>)}</ul>
               </Row>
               <Row title="Location">
-                <p className="type-ui text-copy">Based in Bengaluru, with Kolkata as an associated location.</p>
-                <p className="mt-1 type-ui text-copy">Training is offered to organizations across India.</p>
+                <p className="type-ui text-night-foreground">Based in Bengaluru, with Kolkata as an associated location.</p>
+                <p className="mt-1 type-ui text-night-foreground">Training is offered to organizations across India.</p>
                 {/* The legal name, then the CIN on its own line with its Copy button, for a registry check. */}
-                <div className="mt-3 type-caption text-muted-foreground">
+                <div className="mt-3 type-caption text-night-muted [&_button]:!text-night-muted [&_button]:!decoration-night-muted/60 [&_button:hover]:!text-night-foreground">
                   <p>{LEGAL_ENTITY.name}</p>
                   <p>CIN <Cin /></p>
                   <p>Registered office: {LEGAL_ENTITY.registeredOffice.label}</p>
@@ -154,7 +161,7 @@ export default function Page() {
       </div>
     </Section>
 
-    {/* Common questions, answered before anyone has to write in: the page's one grey band. No closing band here,
+    {/* Common questions, answered before anyone has to write in, in Supply UI's accordion: the page's one deeper cream band. No closing band here,
         because this page is where every closing band leads. */}
     <Section tone="tint" labelledBy="before-you-write">
       <div className="grid gap-y-12 lg:grid-cols-12 lg:gap-x-10">
@@ -164,7 +171,7 @@ export default function Page() {
           {/* A way back up to the form, beside the way out to the FAQs. */}
           <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4"><TextLink href="/faqs">Read the FAQs</TextLink><TextLink href="#enquiry" arrow="none">Send an enquiry</TextLink></div>
         </div>
-        <Accordion className="min-w-0 lg:col-span-8" items={questions} />
+        <div className="min-w-0 lg:col-span-8"><Accordion items={questions} /></div>
       </div>
     </Section>
   </>;

@@ -23,21 +23,19 @@ const COUNTS: [count: number, label: string][] = [[AREAS.length, "Training areas
 
 export default function Page() {
   return <>
-    {/* The counts sit beside the text as plain figures, each with its label: stacked rows from lg, the
-        figures right-aligned in a two-digit column so the labels share one edge. Below lg they run as
-        three columns under the client proof row, pulled 16px into the hero's gap: the figure over its
-        label, as on /what-we-do. */}
+    {/* The counts sit beside the text in a dark maroon fact card, each a large light figure with its
+        mono label: stacked rows from lg and on phones, three columns between. */}
     <PageHero crumbs={[{ label: "Training" }]} label="Training" title="Corporate Training Services"
       lead="A complete catalogue of learning areas for organizations. Programmes can be selected as standard offerings or fine-tuned around a specific requirement, audience, and desired outcome."
       meta={["Online, onsite or hybrid"]}
       secondary={{ label: `Browse ${TOTAL_TOPICS} topics`, href: `#${AREAS[0].slug}` }} size="compact"
       proof={<ClientProof />}
-      aside={<ul className="grid grid-cols-3 gap-x-4 border-t border-border pt-5 max-lg:-mt-4 lg:block lg:pt-0">
-        {COUNTS.map(([count, label]) => <li key={label} className="flex flex-col items-start gap-1 lg:flex-row lg:items-baseline lg:gap-5 lg:border-b lg:border-border lg:py-4">
-          <span className="type-h2 tabular-nums text-foreground lg:w-[2ch] lg:shrink-0 lg:text-right">{count}</span>
-          <span className="type-caption text-copy lg:type-ui">{label}</span>
-        </li>)}
-      </ul>} />
+      aside={<dl className="grid bg-night text-night-foreground sm:grid-cols-3 lg:grid-cols-1">
+        {COUNTS.map(([count, label], index) => <div key={label} className={`flex flex-row-reverse items-baseline justify-between gap-4 border-night-border px-5 py-4 sm:flex-col-reverse sm:justify-start sm:gap-2 sm:py-5 lg:flex-row-reverse lg:justify-between lg:gap-4 ${index > 0 ? "max-sm:border-t sm:max-lg:border-l lg:border-t" : ""}`}>
+          <dt className="type-mono text-night-muted">{label}</dt>
+          <dd className="type-figure">{count}</dd>
+        </div>)}
+      </dl>} />
 
     {/* The catalogue's index, Nike style: a row title with the jump to the programmes on the right,
         then the four areas as media tiles, each jumping to its full topic list below (the down arrow
@@ -48,7 +46,7 @@ export default function Page() {
       <RowHead id="catalogue-index-heading" title="Training areas" action={<TextLink href="#programmes" arrow="down" size="sm"><span>{TOTAL_PROGRAMMES} <span className="max-sm:hidden">focused </span>programmes</span></TextLink>} />
       <div data-reveal className={HEAD.rowBody}>
         <MediaTileGrid columns={4} phone={2} label="Training areas">
-          {AREAS.map((area) => <MediaTile key={area.slug} aspect="square" href={`#${area.slug}`} emblem={EMBLEM_BY_PATH[area.href]}
+          {AREAS.map((area) => <MediaTile key={area.slug} aspect="square" tone="red" href={`#${area.slug}`} emblem={EMBLEM_BY_PATH[area.href]}
             title={<span className="block pr-4">{area.title}</span>}
             subtitle={<span className="inline-flex items-center gap-1">{area.topics} topics<ArrowIcon direction="down" className="size-3.5 transition-transform duration-200 ease-out group-hover/tile:translate-y-[2px]" /></span>} />)}
         </MediaTileGrid>
@@ -63,11 +61,12 @@ export default function Page() {
     {/* The one listing of the focused programmes: seven tiles across the full width, with the
         customized tile in the eighth cell. On phones the tiles run two across and the customized tile
         follows as one full-width row. White, because the tiles' panels are grey. The head is stacked,
-        so it starts at the tiles' left edge. */}
+        so it starts at the tiles' left edge. From md each tile is as tall as its own text (top
+        aligned), so the customized tile's sentence does not stretch its neighbours into empty boxes. */}
     <Section id="programmes" divider labelledBy="programmes-heading">
       <SectionHead id="programmes-heading" layout="stack" label="Focused programmes" title="Programmes explained in depth." intro="Each programme page sets out what the subject is, the key concepts participants learn, who should attend, and how it is shaped for your team." />
       <div data-reveal className={HEAD.body}>
-        <ProgrammeGroups extra={<CustomizedTile />} />
+        <ProgrammeGroups extra={<CustomizedTile />} className="md:items-start" />
       </div>
     </Section>
 
@@ -77,10 +76,11 @@ export default function Page() {
     {/* Recently delivered, stacked like the programmes head, so every head on the page starts at the left edge */}
     <Section id="past-training-topics" labelledBy="past-training-topics-heading">
       <SectionHead id="past-training-topics-heading" layout="stack" label="Past training topics" title="Recently delivered topics" intro="A sample of recent programmes. See what each covers on the past trainings page." action={<TextLink href="/past-trainings">See past trainings</TextLink>} />
-      <ul data-reveal className={`${HEAD.body} grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4`}>
-        {PAST_TRAININGS.slice(0, 4).map((training) => <li key={training.title} className="border-t border-border pt-5">
-          <h3 className="type-ui font-medium text-pretty text-foreground">{training.title}</h3>
-          <p className="mt-1 type-label text-muted-foreground">{training.tags.join("\u00a0· ")}</p>
+      <ul data-reveal className={`${HEAD.body} grid border-l border-t border-border sm:grid-cols-2 lg:grid-cols-4`}>
+        {PAST_TRAININGS.slice(0, 4).map((training, index) => <li key={training.title} className="flex flex-col border-b border-r border-border bg-surface p-5 lg:p-6">
+          <p aria-hidden="true" className="type-mono tabular-nums text-muted-foreground">{String(index + 1).padStart(2, "0")}</p>
+          <h3 className="mt-4 type-h4 text-pretty text-foreground">{training.title}</h3>
+          <p className="mt-auto pt-5 type-mono text-muted-foreground">{training.tags.join("\u00a0· ")}</p>
         </li>)}
       </ul>
     </Section>

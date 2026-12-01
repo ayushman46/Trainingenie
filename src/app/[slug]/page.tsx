@@ -4,17 +4,19 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { lowerFirst } from "@/components/catalogue/utils";
 import { PAST_TRAINING_GROUPS } from "@/components/company/past-training-groups";
-import { Accordion } from "@/components/kit/accordion";
+import { EMBLEM_BY_PATH } from "@/components/brand/emblems";
 import { areaByTitle } from "@/components/site/areas";
+import { Chip } from "@/components/sui/surfaces";
+import { Accordion, AccordionItem } from "@/components/sui/tabs";
 import { ButtonLink } from "@/components/tg/button";
 import { ClientProof } from "@/components/tg/client-proof";
 import { ClosingBand } from "@/components/tg/closing-band";
 import { ConceptList } from "@/components/tg/concept-list";
 import { DeliveryLine } from "@/components/tg/delivery-line";
-import { FactList, listTitleClass } from "@/components/tg/fact-list";
+import { HalftonePanel } from "@/components/tg/halftone-panel";
 import { IndexList } from "@/components/tg/index-list";
 import { Label } from "@/components/tg/label";
-import { PageHero } from "@/components/tg/page-hero";
+import { ProgrammePageHero } from "@/components/tg/programme-page-hero";
 import { RelatedProgrammes } from "@/components/tg/related-programmes";
 import { Section } from "@/components/tg/section";
 import { HEAD, RowHead, SectionHead } from "@/components/tg/section-head";
@@ -50,33 +52,29 @@ function keepHyphenated(text: string): ReactNode[] { return text.split(/(\S+-\S+
 // The opening sentence of the overview is set as the lead; the rest follows as body copy.
 function splitLead(paragraph: string): [string, string] { const match = /^(.+?[.?!])\s+(?=[A-Z])/.exec(paragraph); return match ? [match[1], paragraph.slice(match[0].length)] : [paragraph, ""]; }
 
-// A section opening beside a side list: the label, then the h2, 20px apart, as in a stacked
-// SectionHead, so every h2 on the page starts at column 1. The column is a flex column so the
-// inline-flex label sits on no line box: its top then lines up with the side list's title in column 9.
+// A section opening beside its content: the label, then the h2, 20px apart, as in a stacked
+// SectionHead, so every h2 on the page starts at column 1.
 const headBlock = "flex flex-col items-start";
 const headingClass = "mt-5 max-w-[22ch] type-h2 text-foreground";
 // How a programme is customized: the methodology's requirement, assessment, customization and review
 // steps, in its own words.
 const CUSTOMIZE_STEPS = [0, 1, 2, 5].map((index) => METHOD_STEPS[index]);
-// "What we discuss with you": plain hairline rows from lg. Below lg the three items are too short for rows of their
-// own, so they run on after the title as one line, each followed by a middot held to it (no line
-// starts with one, and no item breaks); screen readers hear commas instead of the middots.
+// "What we discuss with you": three chips under the section's intro.
 const DISCUSS = ["Audience", "Business objective", "Preferred format"];
-const sideRow = "border-b border-border py-3 type-ui text-foreground max-lg:inline max-lg:border-b-0 max-lg:py-0 max-lg:text-copy";
-// On phones a white section that follows a list ending on a hairline (the outcomes) hides its own
-// divider, so the two rules do not stack.
-const noPhoneDivider = "max-lg:[&>[data-section-divider]]:hidden";
-// The hero's "Training area" value: an ink link with a 1px underline that turns grey on hover, as
-// TextLink does. Its hit area is padded to 45px (4px up, 22px down), so it stays clear of the
-// "Training area" term 6px above and of the next row's term. The "Recently delivered" value is the
-// list's last row, with the On this page row right under it, so its pad stops at the row's bottom
-// edge (16px down) and reaches 10px up instead.
+// A Supply UI chip whose label may wrap (a long concept name on a narrow column) instead of widening the page.
+const chipWrap = "h-auto min-h-8 whitespace-normal py-1.5 leading-[1.3]";
+// A link in the hero's "At a glance" card: an ink link with a 1px underline that turns grey on hover,
+// as TextLink does. Its hit area is padded to 45px (4px up, 22px down); the card's last row pads
+// 10px up and 16px down instead, so it stays inside the card.
 const glanceLinkBase = "relative underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out hover:text-muted-foreground before:absolute before:inset-x-0";
 const glanceLink = `${glanceLinkBase} before:-top-1 before:-bottom-[22px]`;
 const glanceLastLink = `${glanceLinkBase} before:-top-[10px] before:-bottom-4`;
 // A link inside running text (the founder's name), as on the methodology page: the same underline,
 // with an invisible ::before padding the hit area to 44px tall. It never wraps, so that pad is one box.
-const inlineLink = "relative whitespace-nowrap text-foreground underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out hover:text-muted-foreground before:absolute before:inset-x-0 before:-inset-y-[13px]";
+const inlineLinkBase = "relative whitespace-nowrap underline decoration-1 underline-offset-4 transition-colors duration-200 ease-out before:absolute before:inset-x-0 before:-inset-y-[13px]";
+const inlineLink = `${inlineLinkBase} text-foreground hover:text-muted-foreground`;
+// The same link on the deep maroon Next steps panel.
+const nightInlineLink = `${inlineLinkBase} font-medium text-night-foreground hover:text-night-muted print:text-foreground`;
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -123,79 +121,73 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
 
   return <>
     {/* The visible trail names the Training level above the area (by its short name on phones, so
-        the trail reads in full there); the BreadcrumbList JSON-LD keeps its area → programme trail. */}
-    <PageHero
+        the trail reads in full there); the BreadcrumbList JSON-LD keeps its area → programme trail.
+        Beside the text, the deep maroon halftone panel carries the programme's emblem and the
+        "At a glance" card; the page's own index follows it as one closed disclosure row. What the
+        programme covers is the text column's footer, as chips, from lg, under the client proof. Phones
+        skip the chips, as the Key concepts band right after the hero lists them. */}
+    <ProgrammePageHero
       crumbs={[{ label: "Training", href: "/corporate-training-services" }, { label: area.title, href: area.href, short: area.short }, { label: course.title }]}
       ldCrumbs={[{ label: course.pillar, href: area.href }, { label: course.title }]}
       label="Focused programme"
       title={course.title}
       lead={course.description}
-      primary={null}
-      aside={<>
-        {/* Closed below lg, so a phone hero ends on two folded rows. */}
-        <FactList title="At a glance" layout="stacked" rows={glance} collapsible />
-        {/* The page's own index, one closed disclosure row at every width, so the syllabus follows the
-            hero. It sits on the glance list's last hairline (its own top rule is dropped), so the
-            aside reads as one list ending on a single rule. */}
-        <IndexList id="on-this-page" title="On this page" collapsible="always" className="[&>details]:border-t-0" sections={[{ rows: contents.map(([href, label]) => ({ href, label })) }]} />
-      </>}
+      emblem={EMBLEM_BY_PATH[`/${course.slug}`]}
+      panelLabel={area.short}
+      glance={glance}
+      aside={<IndexList id="on-this-page" title="On this page" collapsible="always" className="mt-4 print:hidden" sections={[{ rows: contents.map(([href, label]) => ({ href, label })) }]} />}
+      proof={<ClientProof className="mt-8 sm:mt-10" />}
+      footer={<div className="mt-10 max-lg:hidden lg:mt-12">
+        <p className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />Covers</p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {detail.concepts.map((concept) => <li key={concept.name} className="max-w-full"><Chip size="sm" className={chipWrap}>{concept.name}</Chip></li>)}
+        </ul>
+      </div>}
     >
-      {/* PageHero's action row, set here (its own is off) so that the client proof and what the
-          programme covers can follow the pills: from lg the concept names fill the column beside the
-          aside, in two columns. Phones skip them, as the Key concepts band right after the hero lists
-          them. Below md, where At a glance is folded, the delivery formats show under the proof
-          instead (not in print, which prints the glance list open). */}
       <div data-cta-zone className="mt-8 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center">
         <ButtonLink href={enquiryHref}>{discussLabel}</ButtonLink>
         <ButtonLink href={area.href} variant="secondary">{areaLinks.action}</ButtonLink>
       </div>
       {/* Individuals land here from search too; the enquiry form's "Training for myself" request type and the "Who can enquire?" FAQ cover them. */}
       <p className="mt-4 type-small text-muted-foreground">Enquiring for your team or for yourself? Use the same form.</p>
-      <ClientProof className="mt-8 sm:mt-10" />
-      <p className="mt-6 type-ui text-copy md:hidden print:hidden">{DELIVERY_PROMISE}</p>
-      <div className="mt-10 max-lg:hidden lg:mt-12">
-        <p className="type-label text-muted-foreground">Covers</p>
-        <ul className="mt-2 lg:columns-2 lg:gap-x-8">
-          {detail.concepts.map((concept) => <li key={concept.name} className="break-inside-avoid py-1.5 type-small text-foreground">{concept.name}</li>)}
-        </ul>
-      </div>
-    </PageHero>
+    </ProgrammePageHero>
 
-    {/* The programme itself first. The page's one grey band: what it covers, as a plain spec list. */}
+    {/* The programme itself first, on the deeper cream band: what it covers, as a ruled grid of cells. */}
     <Section id="key-concepts" tone="tint" labelledBy="concepts-heading">
       <SectionHead id="concepts-heading" layout="stack" label="What participants learn" title="Key concepts covered" intro="The emphasis, examples, and exercises are shaped around the team's context and objectives." />
-      <ConceptList items={detail.concepts} className="mt-12 md:mt-14 lg:mt-16" />
+      <ConceptList items={detail.concepts} className={HEAD.body} />
     </Section>
 
-    {/* Who should attend, as one sentence, beside what they can do afterwards. The side lists on this
-        page all start on the hero aside's line (column 9). */}
+    {/* Who should attend, as one statement, beside what they can do afterwards on a dark fact card. */}
     <Section id="audience" labelledBy="audience-heading">
-      <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-10">
+      <div className="grid gap-y-10 lg:grid-cols-12 lg:items-start lg:gap-x-10">
         <div data-reveal className={`${headBlock} lg:col-span-7`}>
           <Label>Who should attend</Label>
-          <h2 id="audience-heading" className={headingClass}>Designed for {keepHyphenated(lowerFirst(course.audience))}</h2>
+          <h2 id="audience-heading" className="mt-5 max-w-[24ch] type-statement text-foreground"><span className="text-muted-foreground">Designed for</span> {keepHyphenated(lowerFirst(course.audience))}</h2>
         </div>
-        <div className="lg:col-span-4 lg:col-start-9">
-          <h3 className={listTitleClass}>After the programme, participants can</h3>
-          <ol className="mt-4 border-t border-border">
-            {detail.outcomes.map((outcome) => <li key={outcome} className="border-b border-border py-3.5 type-ui text-copy">{outcome}</li>)}
+        <div data-reveal className="bg-night p-5 text-night-foreground sm:p-6 lg:col-span-5">
+          <h3 className="flex items-start gap-2 type-mono text-night-muted"><span aria-hidden="true" className="mt-[0.45em] size-1.5 shrink-0 bg-accent" />After the programme, participants can</h3>
+          <ol className="mt-5">
+            {detail.outcomes.map((outcome, index) => <li key={outcome} className="grid grid-cols-[2rem_1fr] gap-x-3 border-t border-night-border py-3.5">
+              <span aria-hidden="true" className="pt-[0.2em] type-mono tabular-nums text-night-muted">{String(index + 1).padStart(2, "0")}</span>
+              <span className="type-ui text-night-foreground">{outcome}</span>
+            </li>)}
           </ol>
         </div>
       </div>
     </Section>
 
     {/* In brief, for readers new to the subject, straight after who should attend and before how the
-        programme is shaped: the overview's opening sentence as the lead (in ink), the rest beneath it
-        at the paragraphs' own 20px rhythm, in one column. On phones its divider is hidden: the
-        outcomes list above it already ends on a hairline. */}
-    <Section id="overview" divider labelledBy="overview-heading" className={noPhoneDivider}>
-      <div className="grid lg:grid-cols-12 lg:gap-x-10">
-        <div className="lg:col-span-8">
-          <div data-reveal className={headBlock}>
-            <Label>In brief</Label>
-            <h2 id="overview-heading" className={headingClass}>{question}</h2>
-            <p className="mt-6 max-w-measure type-lead text-foreground">{lead}</p>
-          </div>
+        programme is shaped: the question beside its answer, the overview's opening sentence as the
+        lead (in ink), the rest beneath it. */}
+    <Section id="overview" divider labelledBy="overview-heading">
+      <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-10">
+        <div data-reveal className={`${headBlock} lg:col-span-4`}>
+          <Label>In brief</Label>
+          <h2 id="overview-heading" className={headingClass}>{question}</h2>
+        </div>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <p className="max-w-measure type-lead text-foreground">{lead}</p>
           {overviewBody.length > 0 && <div className="mt-5 space-y-5">
             {overviewBody.map((paragraph) => <p key={paragraph.slice(0, 40)} className="max-w-measure type-body text-copy">{paragraph}</p>)}
           </div>}
@@ -203,77 +195,94 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
       </div>
     </Section>
 
-    {/* How the programme is shaped and run: what to discuss, the delivery formats (the method itself is
-        set out on the methodology page), then the next step. */}
-    <Section id="customization" divider labelledBy="customization-heading">
-      <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-10">
-        <div data-reveal className={`${headBlock} lg:col-span-7`}>
+    {/* How the programme is shaped and run, on the deeper cream band: the four steps as a numbered
+        ruled list, what to discuss and the delivery formats (the method itself is set out on the
+        methodology page), then the next step. */}
+    <Section id="customization" tone="tint" labelledBy="customization-heading">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-y-10 lg:grid-cols-12 lg:gap-x-10">
+        <div data-reveal className={`${headBlock} lg:col-span-4`}>
           <Label>Customization and delivery</Label>
           {/* Its last two words stay together, except below 360px, where together they are wider than the column. */}
           <h2 id="customization-heading" className={headingClass}>How is the <span className="whitespace-nowrap max-[359px]:whitespace-normal">programme customized?</span></h2>
           <p className="mt-6 max-w-measure type-body text-copy">TraininGenie uses a requirements-driven approach. Standard offerings can be fine-tuned to specific requirements.</p>
-          <ol className="mt-6 w-full max-w-measure border-t border-border">
-            {CUSTOMIZE_STEPS.map(([, title, text], index) => <li key={title} className="grid grid-cols-[2rem_1fr] gap-x-3 border-b border-border py-3.5">
-              <span aria-hidden="true" className="type-ui text-muted-foreground tabular-nums">{`0${index + 1}`}</span>
-              <span className="type-ui text-copy"><span className="font-medium text-foreground">{title}.</span> {text}</span>
-            </li>)}
-          </ol>
-          {crossLink && <p className="mt-6 max-w-measure type-body text-copy">{crossLink[0]}: <Link href={`/${crossLink[1].slug}`} className={inlineLink}>{crossLink[1].title}</Link>.</p>}
-          {/* Articles that compare this programme's subject with another. */}
-          {ARTICLES.filter((article) => article.courses.includes(course.slug)).map((article) => <p key={article.slug} className="mt-6 max-w-measure type-body text-copy">Related reading: <Link href={`/blog/${article.slug}`} className={inlineLink}>{article.title}</Link></p>)}
-        </div>
-        <div className="max-lg:border-t max-lg:border-border max-lg:pt-6 max-lg:type-ui max-lg:text-copy lg:col-span-4 lg:col-start-9">
-          <p className={`${listTitleClass} max-lg:inline max-lg:type-ui max-lg:text-copy`}>What we discuss with you<span className="lg:hidden">:</span></p>{" "}
-          <ul className="mt-4 border-t border-border max-lg:mt-0 max-lg:inline max-lg:border-t-0">
-            {DISCUSS.map((item, index) => <li key={item} className={sideRow}>
-              <span className="max-lg:whitespace-nowrap">{item}{index < DISCUSS.length - 1 && <><span className="sr-only lg:hidden">,</span><span aria-hidden="true" className="lg:hidden">{"\u00a0·"}</span></>}</span>{" "}
-            </li>)}
+          <p className="mt-8 type-mono text-muted-foreground">What we discuss with you</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {DISCUSS.map((item) => <li key={item}><Chip size="sm">{item}</Chip></li>)}
           </ul>
         </div>
-      </div>
-      <div className="mt-10 flex flex-col items-start gap-5 border-t border-border pt-6 md:flex-row md:items-baseline md:justify-between md:gap-6 lg:mt-12">
-        <DeliveryLine className="!border-t-0 !pt-0" />
-        <TextLink href="/training-methodology">See how we work</TextLink>
-      </div>
-      {/* Where a reader is ready to act: how an engagement is scoped and who stands behind it, then the
-          site's one primary pill with "Email us" beside it (the address itself is in the footer and on
-          the contact page), and on a row of their own the quiet Share and Print actions for passing the
-          programme on to an approver. `data-cta-zone` tells the phone's sticky enquiry bar to step
-          aside while this pill is on screen, so the two never double up. */}
-      <div id="next-steps" data-cta-zone className="mt-10 grid gap-2 border-t border-border pt-7 lg:grid-cols-12 lg:gap-x-10">
-        <h3 className="type-h3 text-foreground lg:col-span-3">Next steps</h3>
-        <div className="lg:col-span-9">
-          <p className="max-w-measure type-body text-copy">Each engagement is scoped with you: programme duration, delivery mode, pricing, and certification or examination arrangements are agreed around your team&apos;s requirement. Pricing depends on duration, group size, delivery format and the level of customization.</p>
-          <p className="mt-4 max-w-measure type-body text-copy">TraininGenie is led by its founder, <Link href="/our-team" className={inlineLink}>Mousumi Chakraborty</Link>, who brings more than two decades of experience across multiple businesses and industries.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
-            {/* The enquiry form's topic is prefilled with this programme, and the email's subject names it. */}
-            <ButtonLink href={enquiryHref} className="max-sm:w-full">{discussLabel}</ButtonLink>
-            <TextLink href={`mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(emailSubject)}`}>{UI_LABELS.emailUs}</TextLink>
+        <div className="min-w-0 lg:col-span-7 lg:col-start-6">
+          <ol className="border-t border-border-strong">
+            {CUSTOMIZE_STEPS.map(([, title, text], index) => <li key={title} className="grid grid-cols-[2.5rem_1fr] gap-x-3 border-b border-border py-5 sm:grid-cols-[4rem_1fr] lg:py-6">
+              <span aria-hidden="true" className="pt-[0.3em] type-mono tabular-nums text-accent">{`0${index + 1}`}</span>
+              <span className="block">
+                <span className="block type-h4 text-foreground">{title}<span className="sr-only">.</span></span>
+                <span className="mt-1.5 block max-w-measure type-ui text-copy">{text}</span>
+              </span>
+            </li>)}
+          </ol>
+          {/* What follows the steps, as further rows of the same ruled list, evenly spaced: the companion
+              programme, any related reading, then the delivery formats with the link to the method
+              (side by side from md). The steps' last rule opens the group and a hairline parts its rows. */}
+          <div className="divide-y divide-border">
+            {crossLink && <p className="py-4 type-ui text-copy">{crossLink[0]}: <Link href={`/${crossLink[1].slug}`} className={inlineLink}>{crossLink[1].title}</Link>.</p>}
+            {/* Articles that compare this programme's subject with another. A long title wraps on phones. */}
+            {ARTICLES.filter((article) => article.courses.includes(course.slug)).map((article) => <p key={article.slug} className="py-4 type-ui text-copy">Related reading: <Link href={`/blog/${article.slug}`} className={`${inlineLink} max-sm:whitespace-normal`}>{article.title}</Link></p>)}
+            <div className="flex flex-col items-start gap-3 pt-4 md:flex-row md:items-baseline md:justify-between md:gap-6">
+              <DeliveryLine className="!border-t-0 !pt-0" />
+              <TextLink href="/training-methodology" arrow="right">See how we work</TextLink>
+            </div>
           </div>
-          <ShareActions title={course.title} url={url} className="mt-6" />
         </div>
       </div>
+      {/* Where a reader is ready to act, as a deep maroon halftone panel: how an engagement is scoped
+          and who stands behind it, then the enquiry button with "Email us" beside it (the address
+          itself is in the footer and on the contact page), and on a row of their own the quiet Share
+          and Print actions for passing the programme on to an approver. The panel's dots keep to a
+          strip along its top edge (behind the boxed label on phones, within the top padding from lg),
+          so none show through the body text. `data-cta-zone` tells the
+          phone's sticky enquiry bar to step aside while this button is on screen, so the two never
+          double up. */}
+      <HalftonePanel tone="night" angle="200deg" dotsClassName="inset-x-0 top-0 h-20 lg:h-6" className="mt-12 text-night-foreground lg:mt-16 print:bg-transparent print:text-foreground">
+        <div id="next-steps" data-cta-zone className="grid scroll-mt-24 gap-y-6 p-6 sm:p-8 lg:grid-cols-12 lg:gap-x-10 lg:p-12">
+          <div className="lg:col-span-4">
+            <Label boxed>{subject} training</Label>
+            <h3 className="mt-6 type-h2 text-night-foreground print:text-foreground">Next steps</h3>
+          </div>
+          <div className="lg:col-span-7 lg:col-start-6">
+            <p className="max-w-measure type-body text-night-foreground print:text-foreground">Each engagement is scoped with you: programme duration, delivery mode, pricing, and certification or examination arrangements are agreed around your team&apos;s requirement. Pricing depends on duration, group size, delivery format and the level of customization.</p>
+            <p className="mt-4 max-w-measure type-body text-night-foreground print:text-foreground">TraininGenie is led by its founder, <Link href="/our-team" className={nightInlineLink}>Mousumi Chakraborty</Link>, who brings more than two decades of experience across multiple businesses and industries.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+              {/* The enquiry form's topic is prefilled with this programme, and the email's subject names it. */}
+              <ButtonLink href={enquiryHref} variant="light" arrow className="max-sm:w-full">{discussLabel}</ButtonLink>
+              <TextLink href={`mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(emailSubject)}`} tone="night">{UI_LABELS.emailUs}</TextLink>
+            </div>
+            <ShareActions title={course.title} url={url} tone="night" className="mt-6 border-t border-night-border pt-4" />
+          </div>
+        </div>
+      </HalftonePanel>
     </Section>
 
-    {/* The questions, then the link to the site-wide FAQs: beside the heading from lg, after the
-        answers on phones, so a phone reader meets the questions before a way off the page. Version
-        numbers stay with their names in the visible questions ("ITIL 4"); the FAQPage JSON-LD below
-        keeps the strings exactly as written. */}
-    <Section id="faqs" divider labelledBy="faqs-heading">
+    {/* The questions in Supply UI's accordion, then the link to the site-wide FAQs: beside the heading
+        from lg, after the answers on phones, so a phone reader meets the questions before a way off
+        the page. Version numbers stay with their names in the visible questions ("ITIL 4"); the
+        FAQPage JSON-LD below keeps the strings exactly as written. */}
+    <Section id="faqs" labelledBy="faqs-heading">
       <div className="grid gap-y-8 lg:grid-cols-12 lg:gap-x-10">
-        <div data-reveal className={`${headBlock} lg:col-span-3`}>
+        <div data-reveal className={`${headBlock} lg:col-span-4`}>
           <Label>Questions</Label>
-          <h2 id="faqs-heading" className="mt-5 max-w-[22ch] type-h3 text-foreground">{subject} training FAQs</h2>
-          <p className="mt-6 max-lg:hidden"><TextLink href="/faqs">Read the FAQs</TextLink></p>
+          <h2 id="faqs-heading" className={headingClass}>{subject} training FAQs</h2>
+          <p className="mt-6 max-lg:hidden"><TextLink href="/faqs" arrow="right">Read the FAQs</TextLink></p>
         </div>
-        <div className="lg:col-span-9">
-          <Accordion headingLevel={3} items={detail.faqs.map(([question, answer]) => ({ question: keepNumbers(question), answer }))} />
-          <p className="mt-6 lg:hidden"><TextLink href="/faqs">Read the FAQs</TextLink></p>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <Accordion className="landing-faq">
+            {detail.faqs.map(([faqQuestion, answer]) => <AccordionItem key={faqQuestion} title={keepNumbers(faqQuestion)}><p className="max-w-measure type-body text-copy">{answer}</p></AccordionItem>)}
+          </Accordion>
+          <p className="mt-6 lg:hidden"><TextLink href="/faqs" arrow="right">Read the FAQs</TextLink></p>
         </div>
       </div>
     </Section>
 
-    {/* A Nike row header: the title on the tiles' left edge, the link to the whole area on the right. */}
+    {/* The related programmes as the site's programme cards, with the link to the whole area. */}
     <Section id="related" divider labelledBy="related-heading">
       <RowHead id="related-heading" label="Explore further" title="Other focused programmes" action={<TextLink href={area.href} size="sm">{areaLinks.all}</TextLink>} />
       <RelatedProgrammes items={related} className={HEAD.rowBody} />

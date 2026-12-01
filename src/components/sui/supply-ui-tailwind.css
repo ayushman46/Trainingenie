@@ -1,0 +1,42 @@
+/*! Supply UI v1.1.0 — https://www.supply.family/ui/ — MIT licence. Do not edit: compose it, or add files next to it. */
+/*
+ * Supply UI — optional bridge for Tailwind v4.
+ *
+ * Import after Tailwind and supply-ui.css. Tailwind's and shadcn's colour
+ * names then point at the Supply UI tokens, so utilities (bg-background,
+ * text-muted-foreground, bg-primary, rounded-lg…) and any shadcn component
+ * follow the owner's theme.
+ */
+
+@theme inline {
+  --font-sans: var(--ui-font-sans);
+  --font-mono: var(--ui-font-mono);
+
+  --color-background: var(--ui-bg);
+  --color-foreground: var(--ui-fg);
+  --color-card: var(--ui-surface);
+  --color-card-foreground: var(--ui-fg);
+  --color-popover: var(--ui-surface);
+  --color-popover-foreground: var(--ui-fg);
+  --color-primary: var(--ui-primary);
+  --color-primary-foreground: var(--ui-on-primary);
+  --color-secondary: var(--ui-surface-2);
+  --color-secondary-foreground: var(--ui-fg);
+  --color-muted: var(--ui-surface-2);
+  --color-muted-foreground: var(--ui-fg-muted);
+  --color-accent: var(--ui-surface-3);
+  --color-accent-foreground: var(--ui-fg);
+  --color-destructive: var(--ui-danger);
+  --color-destructive-foreground: var(--ui-on-danger);
+  --color-success: var(--ui-success);
+  --color-warning: var(--ui-warning);
+  --color-info: var(--ui-info);
+  --color-border: var(--ui-border);
+  --color-input: var(--ui-border-strong);
+  --color-ring: var(--ui-ring);
+
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-md);
+  --radius-lg: var(--ui-radius-lg);
+  --radius-xl: var(--ui-radius-xl);
+}

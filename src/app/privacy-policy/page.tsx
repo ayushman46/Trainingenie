@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { listTitleClass } from "@/components/tg/fact-list";
 import { IndexList } from "@/components/tg/index-list";
 import { PageHero } from "@/components/tg/page-hero";
 import { Section } from "@/components/tg/section";
@@ -47,20 +46,21 @@ export default function Page() {
           <div className="lg:sticky lg:top-[116px]">
             <TocNav items={sections.map(({ id, heading }) => ({ id, label: heading }))} />
             {/* On small screens the email is in the first section just below, so this block is desktop only. */}
-            <div className="mt-8 border-t border-border pt-6 max-lg:hidden">
-              <p className={listTitleClass}>Questions about your data</p>
-              <p className="mt-2 type-ui">{email}</p>
+            <div className="mt-8 border border-border bg-surface p-5 max-lg:hidden">
+              <p className="flex items-center gap-2 type-mono text-muted-foreground"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />Questions about your data</p>
+              <p className="mt-3 type-ui">{email}</p>
             </div>
           </div>
         </div>
 
-        {/* Plain blocks rather than named regions: the h2s already carry the outline. */}
+        {/* Plain blocks rather than named regions: the h2s already carry the outline. Each opens with its mono number. */}
         <div className="min-w-0 lg:col-span-7 lg:col-start-4">
-          {sections.map((section) => <div key={section.id} id={section.id} className="border-t border-border pt-8 max-lg:first:border-t-0 max-lg:first:pt-0 [&+&]:mt-12">
-            <h2 className="type-h3 text-foreground">{section.heading}</h2>
+          {sections.map((section, index) => <div key={section.id} id={section.id} className="border-t border-border pt-8 max-lg:first:border-t-0 max-lg:first:pt-0 [&+&]:mt-12">
+            <p aria-hidden="true" className="type-mono tabular-nums text-muted-foreground">{String(index + 1).padStart(2, "0")}</p>
+            <h2 className="mt-3 type-h3 text-foreground">{section.heading}</h2>
             <div className="mt-4 max-w-measure space-y-4 type-body text-copy">{section.body}</div>
           </div>)}
-          <p className="mt-12 border-t border-border pt-6 type-fine text-muted-foreground">Last updated: {LAST_UPDATED}</p>
+          <p className="mt-12 border-t border-border pt-6 type-mono text-muted-foreground">Last updated: {LAST_UPDATED}</p>
         </div>
       </div>
     </Section>

@@ -30,9 +30,10 @@ const topicNotes: Record<string, string> = {
 // link to its topic group on this page or to its programme page. No claims beyond the names.
 const groupOf = (topic: string) => `#${groupAnchor(areaBySlug("leadership-soft-skills-training").groups.find((group) => group.items.includes(topic))?.title ?? "")}`;
 const seniorLinks: [label: string, href: string][] = [...["Leadership", "Managing and Sustaining High Performance Teams", "Problem Solving and Decision Making"].map((topic): [string, string] => [topic, groupOf(topic)]), ["Design Thinking Workshop", "/design-thinking-workshop"]];
-const seniorPointer = <div id="senior-leaders" className="mt-10 border-t border-border pt-6">
-  <h3 className="type-ui font-medium text-foreground">For senior managers and leadership teams</h3>
-  <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3">{seniorLinks.map(([label, href]) => <li key={label}><TextLink href={href} size="sm">{label}</TextLink></li>)}</ul>
+// A dark maroon fact card, as the landing hero's.
+const seniorPointer = <div id="senior-leaders" className="mt-10 bg-night p-5 text-night-foreground lg:p-6">
+  <h3 className="flex items-center gap-2 type-mono text-night-muted"><span aria-hidden="true" className="size-1.5 shrink-0 bg-accent" />For senior managers and leadership teams</h3>
+  <ul className="mt-4 grid border-t border-night-border sm:grid-cols-2 sm:gap-x-8">{seniorLinks.map(([label, href]) => <li key={label} className="flex min-h-11 items-center border-b border-night-border py-2"><TextLink href={href} size="sm" tone="night" arrow={href.startsWith("#") ? "down" : "right"}>{label}</TextLink></li>)}</ul>
 </div>;
 
 export default function Page() {
